@@ -58,9 +58,11 @@ export default function App() {
           ? "Run sealed"
           : game.lastMove?.kind === "invalid"
             ? "False match"
-            : game.activeTileId
-              ? "Thread caught"
-              : "Find the first thread";
+            : game.lastMove?.kind === "valid"
+              ? "Layer lifted"
+              : game.activeTileId
+                ? "Thread caught"
+                : "Find the first thread";
   const guidanceText = game.completed
     ? "Start another board or copy your result."
     : timeExpired || limitReached
@@ -69,6 +71,8 @@ export default function App() {
       ? "Undo the last move and choose a tile with a visible match."
     : game.lastMove?.kind === "invalid"
       ? "It looked close, but the visible layer was different."
+    : game.lastMove?.kind === "valid"
+      ? `The thread continues from here.${game.lastMove.scoreDelta ? ` +${game.lastMove.scoreDelta} points.` : ""}`
     : game.activeTileId
       ? "Choose a tile that shares one visible layer with this one."
       : "Pick a tile. The next move has to echo one of its marks.";
