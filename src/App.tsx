@@ -123,6 +123,7 @@ export default function App() {
     <main
       className={[
         "app-shell",
+        `mode-${mode}`,
         controlsOpen ? "controls-open" : "",
         game.completed ? "app-complete" : "",
         locked ? "app-locked" : "",
