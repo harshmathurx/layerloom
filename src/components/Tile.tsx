@@ -28,8 +28,6 @@ function petalPath(cx: number, cy: number, radius: number, points: number, twist
       const controlAngle = angle + Math.PI / points;
       const x = cx + Math.cos(angle) * radius;
       const y = cy + Math.sin(angle) * radius;
-      const c1x = cx + Math.cos(controlAngle) * radius * 0.62;
-      const c1y = cy + Math.sin(controlAngle) * radius * 0.62;
       const c2x = cx + Math.cos(controlAngle) * radius * 1.06;
       const c2y = cy + Math.sin(controlAngle) * radius * 1.06;
       return `${index === 0 ? `M ${x} ${y}` : ""} Q ${c2x} ${c2y} ${cx + Math.cos(angle + Math.PI / points) * radius} ${cy + Math.sin(angle + Math.PI / points) * radius}`;
@@ -162,11 +160,6 @@ export function Tile({ tile, theme, active, broken, validHint, colorblind, memor
           );
         })}
       </svg>
-      <span className="tile-cues" aria-hidden="true">
-        {tile.layers.slice(0, 5).map((layer) => (
-          <i key={layer.id} className={layerClass(layer.motif)} title={layer.cue} />
-        ))}
-      </span>
     </button>
   );
 }
