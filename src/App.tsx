@@ -167,7 +167,7 @@ export default function App() {
             <span>{guidanceText}</span>
             {statusMeta ? <em>{statusMeta}</em> : null}
           </div>
-          {game.completed ? <CompletionPanel state={game} currentMode={mode} onNewPuzzle={newPuzzle} /> : null}
+          {game.completed ? <CompletionPanel state={game} onNewPuzzle={newPuzzle} /> : null}
         </div>
         {controlsOpen ? (
           <div className="panel-column">

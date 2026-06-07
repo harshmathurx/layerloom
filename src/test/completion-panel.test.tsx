@@ -12,13 +12,13 @@ describe("completion panel", () => {
   it("offers copy and replay actions without mode clutter", () => {
     const onNewPuzzle = vi.fn();
 
-    render(<CompletionPanel state={completedState} currentMode="classic" onNewPuzzle={onNewPuzzle} />);
+    render(<CompletionPanel state={completedState} onNewPuzzle={onNewPuzzle} />);
 
-    expect(screen.getByRole("heading", { name: "24-chain finish" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "24-thread clear" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Copy result" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Blitz" })).toBeNull();
 
-    fireEvent.click(screen.getByRole("button", { name: "New Classic" }));
+    fireEvent.click(screen.getByRole("button", { name: "New board" }));
     expect(onNewPuzzle).toHaveBeenCalledTimes(1);
   });
 });

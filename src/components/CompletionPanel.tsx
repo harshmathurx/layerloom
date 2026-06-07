@@ -1,16 +1,14 @@
 import { useState } from "react";
 import { Clipboard, RotateCcw } from "lucide-react";
-import { difficultyProfiles } from "../lib/difficulty";
 import { shareResult } from "../lib/share";
-import type { GameMode, GameState } from "../lib/types";
+import type { GameState } from "../lib/types";
 
 interface CompletionPanelProps {
   state: GameState;
-  currentMode: GameMode;
   onNewPuzzle(): void;
 }
 
-export function CompletionPanel({ state, currentMode, onNewPuzzle }: CompletionPanelProps) {
+export function CompletionPanel({ state, onNewPuzzle }: CompletionPanelProps) {
   const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "failed">("idle");
 
   async function copyResult() {
@@ -27,10 +25,10 @@ export function CompletionPanel({ state, currentMode, onNewPuzzle }: CompletionP
   return (
     <section className="completion-panel" aria-label="Board cleared actions">
       <div>
-        <span className="completion-kicker">Board cleared</span>
-        <h2>{state.longestCombo}-chain finish</h2>
+        <span className="completion-kicker">Board lifted</span>
+        <h2>{state.longestCombo}-thread clear</h2>
         <p>
-          Score {state.score} / Best chain {state.longestCombo}
+          {state.score} points / Best thread {state.longestCombo}
         </p>
       </div>
       <div className="completion-actions">
@@ -40,7 +38,7 @@ export function CompletionPanel({ state, currentMode, onNewPuzzle }: CompletionP
         </button>
         <button className="text-button completion-primary" type="button" onClick={onNewPuzzle}>
           <RotateCcw size={16} />
-          New {difficultyProfiles[currentMode].label}
+          New board
         </button>
       </div>
     </section>
