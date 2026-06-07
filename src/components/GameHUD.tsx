@@ -16,9 +16,11 @@ export function GameHUD({ state, profile, onUndo, onNewPuzzle }: GameHUDProps) {
     <header className="hud">
       <div className="brand-block">
         <div className="brand-mark" aria-hidden="true">
-          <span className="mark-sheet mark-sheet-a" />
-          <span className="mark-sheet mark-sheet-b" />
-          <span className="mark-thread" />
+          <span className="mark-node mark-node-a" />
+          <span className="mark-node mark-node-b" />
+          <span className="mark-node mark-node-c" />
+          <span className="mark-thread mark-thread-a" />
+          <span className="mark-thread mark-thread-b" />
         </div>
         <div>
           <h1>Layerloom</h1>

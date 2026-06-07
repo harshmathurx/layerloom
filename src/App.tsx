@@ -154,6 +154,7 @@ export default function App() {
             <div>
               <span className="theme-kicker">{theme.backgroundFamily}</span>
               <strong>{theme.name}</strong>
+              <p className="brand-line">Trace the shared marks. Lift the board clean.</p>
             </div>
             <button className="icon-button controls-toggle" type="button" aria-label={controlsOpen ? "Hide controls" : "Show controls"} aria-expanded={controlsOpen} onClick={() => setControlsOpen((open) => !open)}>
               <SlidersHorizontal size={18} />

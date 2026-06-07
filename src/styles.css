@@ -139,51 +139,73 @@ p {
   flex: 0 0 auto;
   width: 38px;
   height: 38px;
-  border: 1px solid rgba(32, 36, 31, 0.32);
-  border-radius: 8px;
-  background: #fffaf0;
+  border: 1px solid rgba(32, 36, 31, 0.28);
+  border-radius: 50%;
+  background: #ffffff;
   box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.82) inset,
+    inset 0 0 0 5px #f4f4ef,
     0 10px 24px rgba(32, 36, 31, 0.12);
 }
 
-.mark-sheet,
+.mark-node,
 .mark-thread {
   position: absolute;
   display: block;
   pointer-events: none;
 }
 
-.mark-sheet {
-  border: 1px solid rgba(32, 36, 31, 0.76);
-  border-radius: 5px;
-  background: rgba(255, 248, 232, 0.72);
+.mark-node {
+  z-index: 2;
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--color-ink);
+  border-radius: 50%;
+  background: #ffffff;
 }
 
-.mark-sheet-a {
-  inset: 9px 12px 8px 7px;
+.mark-node-a {
+  top: 10px;
+  left: 10px;
 }
 
-.mark-sheet-b {
-  inset: 7px 7px 10px 13px;
-  background: color-mix(in srgb, var(--theme-primary), white 72%);
+.mark-node-b {
+  top: 20px;
+  left: 20px;
+  background: color-mix(in srgb, var(--theme-primary), white 28%);
+}
+
+.mark-node-c {
+  right: 9px;
+  bottom: 9px;
 }
 
 .mark-thread {
-  right: 8px;
-  left: 8px;
-  top: 18px;
-  height: 2px;
+  height: 3px;
   border-radius: 99px;
   background: var(--theme-secondary);
+  transform-origin: left center;
+}
+
+.mark-thread-a {
+  top: 16px;
+  left: 15px;
+  width: 18px;
+  transform: rotate(28deg);
+}
+
+.mark-thread-b {
+  top: 24px;
+  left: 24px;
+  width: 18px;
+  transform: rotate(30deg);
 }
 
 h1 {
   color: var(--color-ink);
   font-family: var(--font-display);
-  font-size: 34px;
-  font-weight: 820;
-  line-height: 0.96;
+  font-size: 32px;
+  font-weight: 860;
+  line-height: 1;
   letter-spacing: 0;
 }
 
@@ -367,9 +389,17 @@ input:focus-visible,
   display: block;
   margin-top: 3px;
   color: var(--color-ink);
-  font-size: 24px;
-  font-weight: 820;
+  font-size: 23px;
+  font-weight: 860;
   line-height: 1.04;
+}
+
+.brand-line {
+  margin-top: 5px;
+  color: rgba(32, 36, 31, 0.58);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.25;
 }
 
 .board-stage {

@@ -36,6 +36,7 @@ describe("app settings", () => {
     expect(document.querySelectorAll(".tile-hint")).toHaveLength(0);
     expect(screen.getByLabelText("Run identity").textContent).toContain("Thread");
     expect(screen.getByLabelText("Run identity").textContent).toContain("Score");
+    expect(screen.getByText("Trace the shared marks. Lift the board clean.")).toBeTruthy();
     expect(screen.getByRole("main").className).toContain("mode-classic");
     expect(screen.getByRole("button", { name: "Show controls" })).toBeTruthy();
     expect(screen.queryByText("Bridge tile: bonus connector")).toBeNull();
