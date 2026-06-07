@@ -10,6 +10,7 @@ interface GameHUDProps {
 
 export function GameHUD({ state, profile, onUndo, onNewPuzzle }: GameHUDProps) {
   const scoreUpdated = state.lastMove?.kind === "valid" || state.lastMove?.kind === "complete";
+  const threadCount = state.completed ? state.longestCombo : state.currentCombo;
 
   return (
     <header className="hud">
@@ -21,14 +22,18 @@ export function GameHUD({ state, profile, onUndo, onNewPuzzle }: GameHUDProps) {
         </div>
         <div>
           <h1>Layerloom</h1>
-          <p>
+          <p className="run-id">
             <span>{profile.label}</span>
             <span>{state.board.seed.date}</span>
           </p>
         </div>
       </div>
-      <div className="score-strip" aria-label="Run score">
-        <div className={scoreUpdated ? "metric metric-pop" : "metric"}>
+      <div className={scoreUpdated ? "run-strip metric-pop" : "run-strip"} aria-label="Run identity">
+        <div>
+          <span>Thread</span>
+          <strong>{threadCount}</strong>
+        </div>
+        <div>
           <span>Score</span>
           <strong>{state.score}</strong>
         </div>

@@ -142,7 +142,8 @@ h1 {
   letter-spacing: 0;
 }
 
-.brand-block p {
+.brand-block p,
+.run-id {
   display: flex;
   flex-wrap: wrap;
   gap: 6px 10px;
@@ -154,53 +155,44 @@ h1 {
   line-height: 1.2;
 }
 
-.brand-block p span + span::before {
+.brand-block p span + span::before,
+.run-id span + span::before {
   content: "/";
   margin-right: 10px;
   color: rgba(32, 36, 31, 0.28);
 }
 
-.score-strip {
+.run-strip {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-4);
+  min-width: 190px;
+  color: var(--color-ink);
+}
+
+.run-strip div {
   display: grid;
-  width: 96px;
+  gap: 3px;
+  text-align: right;
 }
 
-.metric {
-  position: relative;
-  min-width: 0;
-  min-height: 50px;
-  padding: 8px 9px 7px;
-  overflow: hidden;
-  border: 1px solid rgba(32, 36, 31, 0.16);
-  border-left: 2px solid color-mix(in srgb, var(--theme-primary), var(--color-ink) 18%);
-  border-radius: 8px;
-  background: rgba(255, 250, 240, 0.76);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
-}
-
-.metric::after {
-  content: none;
-}
-
-.metric span {
-  display: block;
-  color: rgba(32, 36, 31, 0.62);
-  font-size: 11px;
+.run-strip span {
+  color: rgba(32, 36, 31, 0.58);
+  font-family: var(--font-mono);
+  font-size: 10px;
   font-weight: 850;
-  line-height: 1.1;
+  line-height: 1;
   text-transform: uppercase;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.04em;
 }
 
-.metric strong {
-  display: block;
-  margin-top: 6px;
+.run-strip strong {
   color: var(--color-ink);
   font-family: var(--font-mono);
   font-size: 20px;
   font-weight: 850;
   line-height: 1;
-  letter-spacing: 0;
 }
 
 .metric-pop strong {
@@ -1022,20 +1014,16 @@ select {
     gap: 6px;
   }
 
-  .score-strip {
-    gap: 6px;
+  .run-strip {
+    min-width: 144px;
+    gap: var(--space-3);
   }
 
-  .metric {
-    min-height: 56px;
-    padding: 7px;
-  }
-
-  .metric span {
+  .run-strip span {
     font-size: 10px;
   }
 
-  .metric strong {
+  .run-strip strong {
     font-size: 18px;
   }
 
