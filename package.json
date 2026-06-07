@@ -1,8 +1,22 @@
 {
   "name": "layerloom",
   "version": "0.1.0",
+  "description": "A clean daily tile-chain puzzle about tracing shared visual layers and lifting the board clean.",
   "private": true,
   "type": "module",
+  "author": "Harsh Mathur <harshmathurx@gmail.com>",
+  "license": "UNLICENSED",
+  "keywords": [
+    "puzzle",
+    "daily-game",
+    "react",
+    "vite",
+    "tiles",
+    "pattern-recognition"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "tsc && vite build",
