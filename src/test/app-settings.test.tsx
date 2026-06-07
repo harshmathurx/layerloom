@@ -1,0 +1,110 @@
+import { fireEvent, render, screen } from "@testing-library/react";
+import { beforeEach, describe, expect, it } from "vitest";
+import App from "../App";
+
+function storageMock(): Storage {
+  let values: Record<string, string> = {};
+  return {
+    get length() {
+      return Object.keys(values).length;
+    },
+    clear: () => {
+      values = {};
+    },
+    getItem: (key: string) => values[key] ?? null,
+    key: (index: number) => Object.keys(values)[index] ?? null,
+    removeItem: (key: string) => {
+      delete values[key];
+    },
+    setItem: (key: string, value: string) => {
+      values[key] = value;
+    }
+  };
+}
+
+describe("app settings", () => {
+  beforeEach(() => {
+    Object.defineProperty(globalThis, "localStorage", {
+      configurable: true,
+      value: storageMock()
+    });
+  });
+
+  it("does not show hint borders before a tile is selected", () => {
+    render(<App />);
+
+    expect(document.querySelectorAll(".tile-hint")).toHaveLength(0);
+    expect(screen.getByRole("button", { name: "Show controls" })).toBeTruthy();
+    expect(screen.queryByText("Bridge tile: bonus connector")).toBeNull();
+    expect(screen.queryByText("Board cleared: 0%")).toBeNull();
+  });
+
+  it("does not reset the active puzzle when colorblind cues are toggled", () => {
+    render(<App />);
+
+    const firstTile = screen.getAllByRole("button", { name: /^Tile / })[0];
+    fireEvent.click(firstTile);
+    expect(screen.getByRole("status").textContent).toContain("Thread caught");
+
+    fireEvent.click(screen.getByRole("button", { name: "Show controls" }));
+    fireEvent.click(screen.getByLabelText("Colorblind cues"));
+    expect(screen.getByRole("status").textContent).toContain("Thread caught");
+  });
+
+  it("deselects an active tile when it is clicked again", () => {
+    render(<App />);
+
+    const firstTile = screen.getAllByRole("button", { name: /^Tile / })[0];
+    fireEvent.click(firstTile);
+    expect(screen.getByRole("status").textContent).toContain("Thread caught");
+
+    fireEvent.click(firstTile);
+    expect(screen.getByRole("status").textContent).toContain("Find the first thread");
+    expect(screen.getByRole("status").textContent).toContain("Pick a tile. The next move has to echo one of its marks.");
+    expect(screen.getByRole("main").className).not.toContain("combo-broken");
+  });
+
+  it("toggles play instructions", () => {
+    render(<App />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Show controls" }));
+    fireEvent.click(screen.getByRole("button", { name: "Instructions" }));
+    expect(screen.getByRole("heading", { name: "How to play" })).toBeTruthy();
+    expect(screen.getByText("Every valid link starts with 1 point.")).toBeTruthy();
+    expect(screen.getByText("The split dot in a tile corner marks a bridge tile. Selecting one on a valid link adds a bonus.")).toBeTruthy();
+    expect(screen.getByText("The long thread below the board shows how much of the board has been cleared.")).toBeTruthy();
+    expect(screen.getByText(/Complete the daily puzzle to add to your streak/)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Hide instructions" }));
+    expect(screen.queryByRole("heading", { name: "How to play" })).toBeNull();
+  });
+
+  it("explains invalid moves in the status line", () => {
+    render(<App />);
+
+    const tiles = screen.getAllByRole("button", { name: /^Tile / });
+    fireEvent.click(tiles[0]);
+
+    for (const tile of tiles.slice(1)) {
+      fireEvent.click(tile);
+      if (screen.getByRole("status").textContent?.includes("False match")) {
+        break;
+      }
+    }
+
+    expect(screen.getByRole("status").textContent).toContain("False match");
+    expect(screen.getByRole("status").textContent).toContain("the visible layer was different");
+    expect(screen.getByRole("main").className).toContain("combo-broken");
+    expect(document.querySelectorAll(".tile-broken")).toHaveLength(1);
+  });
+
+  it("keeps generator diagnostics out of the player stats panel", () => {
+    render(<App />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Show controls" }));
+    expect(screen.getByText("Record")).toBeTruthy();
+    expect(screen.queryByText("Branching")).toBeNull();
+    expect(screen.queryByText("Dead-end Risk")).toBeNull();
+    expect(screen.queryByText("Bridge Nodes")).toBeNull();
+  });
+});
