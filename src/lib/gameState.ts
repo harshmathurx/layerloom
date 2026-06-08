@@ -74,7 +74,7 @@ function nextPlayableTileId(tiles: TileModel[], fromTile: TileModel): string | u
   return ordered.find((tile) => legalMoveIds(tiles, tile.id).length > 0)?.id ?? ordered[0]?.id;
 }
 
-export function selectTile(state: GameState, tileId: string, hintsUsed = false): GameState {
+export function selectTile(state: GameState, tileId: string, hintsUsed = false, secondsRemaining?: number): GameState {
   if (state.completed) return state;
   const tile = state.tiles.find((candidate) => candidate.id === tileId);
   if (!tile || tile.layers.length === 0) return state;
@@ -118,7 +118,8 @@ export function selectTile(state: GameState, tileId: string, hintsUsed = false):
     combo,
     selectedTile: nextTile,
     profile,
-    hintsUsed
+    hintsUsed,
+    secondsRemaining
   });
 
   const clearedTileIds = nextState.tiles

@@ -82,7 +82,9 @@ export default function App() {
                   : "Find the first thread";
   const guidanceText = game.completed
     ? "Start another board or copy your result."
-    : timeExpired || limitReached
+    : timeExpired
+      ? "Time is up. Start a fresh puzzle to try again."
+    : limitReached
       ? "Use undo or start a fresh puzzle."
     : noMoves
       ? "No legal continuation remains. Undo the last move or start a fresh puzzle."
@@ -213,7 +215,7 @@ export default function App() {
     if (locked) return;
     const hintApplied = usedHint && hintedTileIds.includes(tileId);
     setGame((current) => {
-      const next = selectTile(current, tileId, hintApplied);
+      const next = selectTile(current, tileId, hintApplied, timeLeft);
       setBrokenTileId(next.lastMove?.kind === "invalid" ? tileId : undefined);
       return next;
     });

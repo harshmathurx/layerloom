@@ -88,6 +88,21 @@ describe("layered chain engine", () => {
     expect(state.completed).toBe(true);
   });
 
+  it("timed modes apply a remaining-time score bonus", () => {
+    let state = createGameState(board([tile("a", ["x"], 0), tile("b", ["x"], 1)]));
+    state = {
+      ...state,
+      board: {
+        ...state.board,
+        mode: "medium",
+        seed: { ...state.board.seed, mode: "medium", difficulty: "Medium" }
+      }
+    };
+    state = selectTile(state, "a");
+    state = selectTile(state, "b", false, 120);
+    expect(state.score).toBe(5);
+  });
+
   it("shifts right to the next playable tile after the active tile is cleared", () => {
     let state = createGameState(board([tile("a", ["x"], 0), tile("b", ["x"], 1), tile("c", ["y"], 2), tile("d", ["y"], 3)]));
     state = selectTile(state, "a");
