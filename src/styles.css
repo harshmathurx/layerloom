@@ -1,7 +1,7 @@
 :root {
-  --color-paper: #fffaf0;
-  --color-paper-warm: #efe3c7;
-  --color-table: #e7edf0;
+  --color-paper: #fffaf2;
+  --color-paper-warm: #eee2c8;
+  --color-table: #edeae2;
   --color-table-ink: #151918;
   --color-ink: #151918;
   --color-ink-muted: #68716d;
@@ -68,13 +68,12 @@ p {
 }
 
 .app-shell {
+  position: relative;
   min-height: 100vh;
+  overflow-x: hidden;
   padding: var(--space-4);
   color: var(--color-ink);
-  background:
-    repeating-linear-gradient(90deg, rgba(21, 25, 24, 0.035) 0 1px, transparent 1px 22px),
-    repeating-linear-gradient(0deg, rgba(21, 25, 24, 0.025) 0 1px, transparent 1px 26px),
-    var(--color-table);
+  background: var(--color-table);
 }
 
 .mode-easy {
@@ -105,7 +104,7 @@ p {
 .brand-block {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: 9px;
   min-width: 0;
 }
 
@@ -113,15 +112,15 @@ p {
   position: relative;
   display: block;
   flex: 0 0 auto;
-  width: 38px;
-  height: 38px;
+  width: 36px;
+  height: 36px;
   border: 1px solid rgba(21, 25, 24, 0.18);
   border-radius: 50%;
   background:
     repeating-linear-gradient(45deg, rgba(21, 25, 24, 0.08) 0 2px, transparent 2px 5px),
     #eef3eb;
   box-shadow:
-    inset 0 0 0 5px rgba(255, 255, 255, 0.72),
+    inset 0 0 0 4px rgba(255, 255, 255, 0.72),
     0 0 0 2px rgba(21, 25, 24, 0.05);
 }
 
@@ -142,19 +141,19 @@ p {
 }
 
 .mark-node-a {
-  top: 10px;
-  left: 10px;
+  top: 9px;
+  left: 9px;
 }
 
 .mark-node-b {
-  top: 20px;
-  left: 20px;
+  top: 18px;
+  left: 18px;
   background: color-mix(in srgb, var(--theme-primary), white 28%);
 }
 
 .mark-node-c {
-  right: 9px;
-  bottom: 9px;
+  right: 8px;
+  bottom: 8px;
 }
 
 .mark-thread {
@@ -165,23 +164,23 @@ p {
 }
 
 .mark-thread-a {
-  top: 16px;
-  left: 15px;
-  width: 18px;
+  top: 15px;
+  left: 14px;
+  width: 17px;
   transform: rotate(28deg);
 }
 
 .mark-thread-b {
-  top: 24px;
-  left: 24px;
-  width: 18px;
+  top: 23px;
+  left: 23px;
+  width: 17px;
   transform: rotate(30deg);
 }
 
 h1 {
   color: var(--color-ink);
   font-family: var(--font-display);
-  font-size: 26px;
+  font-size: 30px;
   font-weight: 900;
   line-height: 1;
   letter-spacing: 0;
@@ -191,8 +190,8 @@ h1 {
 .run-id {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 10px;
-  margin-top: 6px;
+  gap: 4px 8px;
+  margin-top: 3px;
   color: rgba(21, 25, 24, 0.58);
   font-family: var(--font-mono);
   font-size: 12px;
@@ -213,24 +212,23 @@ h1 {
   align-items: center;
   justify-content: flex-end;
   gap: 0;
-  min-width: 224px;
+  min-width: 230px;
   overflow: hidden;
-  border: 1px solid rgba(21, 25, 24, 0.16);
-  border-radius: 8px;
+  border-block: 1px solid rgba(21, 25, 24, 0.14);
+  border-inline: 0;
+  border-radius: 0;
   color: var(--color-ink);
-  background:
-    repeating-linear-gradient(90deg, rgba(21, 25, 24, 0.035) 0 1px, transparent 1px 8px),
-    #f8f4e8;
-  box-shadow:
-    inset 0 -2px 0 rgba(21, 25, 24, 0.16),
-    inset 0 1px 0 rgba(255, 255, 255, 0.62);
+  background: transparent;
+  box-shadow: none;
 }
 
 .run-strip div {
-  display: grid;
-  gap: 4px;
-  min-height: 38px;
-  padding: 7px 8px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 30px;
+  padding: 5px 9px;
   border: 0;
   border-left: 1px solid rgba(21, 25, 24, 0.12);
   border-radius: 0;
@@ -250,13 +248,13 @@ h1 {
   font-weight: 850;
   line-height: 1;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0;
 }
 
 .run-strip strong {
   color: var(--color-ink);
   font-family: var(--font-mono);
-  font-size: 19px;
+  font-size: 18px;
   font-weight: 900;
   line-height: 1;
 }
@@ -278,13 +276,13 @@ h1 {
   justify-content: center;
   gap: var(--space-2);
   min-height: 42px;
-  border: 1px solid rgba(18, 24, 22, 0.34);
+  border: 1px solid rgba(21, 25, 24, 0.2);
   border-radius: 8px;
   color: var(--color-ink);
-  background: var(--color-paper);
+  background: #fffdf8;
   box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.54),
-    0 4px 0 rgba(0, 0, 0, 0.24);
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    0 2px 0 rgba(21, 25, 24, 0.16);
   cursor: pointer;
   transition:
     transform var(--motion-fast) var(--ease-standard),
@@ -317,12 +315,12 @@ h1 {
 
 .icon-button:hover:not(:disabled),
 .text-button:hover {
-  transform: translateY(-2px);
-  border-color: rgba(18, 24, 22, 0.58);
-  background: #fff7e7;
+  transform: translateY(-1px);
+  border-color: rgba(21, 25, 24, 0.36);
+  background: #ffffff;
   box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.58),
-    0 6px 0 rgba(0, 0, 0, 0.24);
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    0 3px 0 rgba(21, 25, 24, 0.18);
 }
 
 .icon-button:focus-visible,
@@ -335,6 +333,8 @@ input:focus-visible,
 }
 
 .workspace {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 304px;
   align-items: start;
@@ -366,16 +366,13 @@ input:focus-visible,
   width: min(100%, calc((100vh - 118px) * (var(--cols, 5) / var(--rows, 6)) + 28px));
   max-width: 818px;
   padding: 10px;
-  border: 1px solid rgba(21, 25, 24, 0.2);
-  border-radius: 10px;
-  background:
-    linear-gradient(90deg, color-mix(in srgb, var(--mode-edge), transparent 88%), transparent 40%),
-    repeating-linear-gradient(90deg, rgba(21, 25, 24, 0.03) 0 1px, transparent 1px 14px),
-    var(--color-sheet);
+  border: 1px solid rgba(21, 25, 24, 0.16);
+  border-top: 4px solid var(--mode-edge);
+  border-radius: 9px;
+  background: #fffdf8;
   box-shadow:
-    0 5px 0 rgba(21, 25, 24, 0.12),
-    0 20px 40px rgba(70, 82, 76, 0.18),
-    inset 0 1px 0 rgba(255, 255, 255, 0.78);
+    0 2px 0 rgba(21, 25, 24, 0.1),
+    0 18px 42px rgba(62, 69, 64, 0.16);
 }
 
 .console-head {
@@ -385,10 +382,10 @@ input:focus-visible,
     "brand metrics actions"
     "board board board";
   align-items: center;
-  gap: 9px 12px;
-  padding: 2px 2px 10px;
-  margin-bottom: 10px;
-  border-bottom: 1px solid rgba(21, 25, 24, 0.12);
+  gap: 10px 14px;
+  padding: 4px 2px 12px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid rgba(21, 25, 24, 0.1);
 }
 
 .console-head .brand-block {
@@ -427,7 +424,7 @@ input:focus-visible,
   width: 100%;
   max-width: none;
   margin: 0;
-  padding: 8px 0 0;
+  padding: 10px 0 0;
   border: 0;
   border-top: 1px solid rgba(21, 25, 24, 0.08);
   border-radius: 0;
@@ -444,7 +441,7 @@ input:focus-visible,
   font-weight: 850;
   line-height: 1.1;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0;
 }
 
 .table-header strong {
@@ -470,11 +467,10 @@ input:focus-visible,
   max-width: 100%;
   padding: 8px;
   overflow: visible;
-  border: 1px solid rgba(21, 25, 24, 0.18);
+  border: 1px solid rgba(21, 25, 24, 0.16);
   border-radius: 8px;
   background:
-    repeating-linear-gradient(90deg, rgba(21, 25, 24, 0.035) 0 1px, transparent 1px 14px),
-    color-mix(in srgb, var(--theme-ground), #eef2ec 46%);
+    linear-gradient(180deg, #f8faf4, color-mix(in srgb, var(--theme-ground), #eef4ee 58%));
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.74),
     inset 0 2px 8px rgba(21, 25, 24, 0.08);
@@ -541,7 +537,7 @@ input:focus-visible,
   border-radius: 7px;
   color: var(--tile-ink);
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.36), rgba(212, 199, 164, 0.16)),
+    linear-gradient(145deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.08) 34%, rgba(20, 24, 22, 0.08)),
     var(--tile-surface);
   box-shadow:
     var(--tile-stack, 3px) var(--tile-stack, 3px) 0 rgba(0, 0, 0, 0.22),
@@ -555,9 +551,22 @@ input:focus-visible,
     opacity var(--motion-base) var(--ease-standard);
 }
 
+.tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.38), transparent 34%),
+    linear-gradient(315deg, rgba(21, 25, 24, 0.08), transparent 38%);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
 .tile svg {
   position: relative;
-  z-index: 1;
+  z-index: 3;
   display: block;
   width: 100%;
   height: 100%;
@@ -586,7 +595,7 @@ input:focus-visible,
   border: 2px solid color-mix(in srgb, var(--theme-primary), var(--color-active) 36%);
   transform: translateY(-2px);
   box-shadow:
-    0 0 0 3px color-mix(in srgb, var(--theme-primary), var(--color-paper) 42%),
+    0 0 0 3px color-mix(in srgb, var(--theme-primary), var(--color-paper) 34%),
     var(--tile-stack, 3px) var(--tile-stack, 3px) 0 rgba(0, 0, 0, 0.24),
     inset 0 0 0 1px rgba(17, 25, 22, 0.3),
     inset 0 1px 0 rgba(255, 255, 255, 0.78);
@@ -754,6 +763,7 @@ input:focus-visible,
     repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.22) 0 2px, transparent 2px 7px),
     linear-gradient(90deg, var(--theme-primary), var(--theme-secondary), var(--theme-tertiary));
   transition: width 260ms var(--ease-standard);
+  animation: thread-pulse 2400ms ease-in-out infinite;
 }
 
 .status-line {
@@ -827,7 +837,7 @@ input:focus-visible,
   font-weight: 850;
   line-height: 1.1;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0;
 }
 
 .completion-panel h2 {
@@ -884,7 +894,7 @@ input:focus-visible,
   font-weight: 900;
   line-height: 1.1;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0;
 }
 
 .panel-heading {
@@ -1042,7 +1052,7 @@ select {
   font-weight: 900;
   line-height: 1.1;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0;
 }
 
 .instruction-section ul {
@@ -1105,6 +1115,16 @@ select {
   to {
     opacity: 0;
     transform: translateY(-3px) scale(1.06);
+  }
+}
+
+@keyframes thread-pulse {
+  0%,
+  100% {
+    filter: saturate(0.96) brightness(1);
+  }
+  50% {
+    filter: saturate(1.12) brightness(1.08);
   }
 }
 
@@ -1197,8 +1217,8 @@ select {
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
       "brand actions"
-      "metrics metrics"
-      "board board";
+      "board board"
+      "metrics metrics";
     align-items: center;
   }
 
@@ -1222,7 +1242,7 @@ select {
   }
 
   h1 {
-    font-size: 25px;
+    font-size: 28px;
   }
 
   .brand-mark {
@@ -1238,7 +1258,7 @@ select {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     width: 100%;
     min-width: 0;
-    gap: 5px;
+    gap: 0;
   }
 
   .run-strip span {
@@ -1257,11 +1277,11 @@ select {
   .table-header {
     align-items: start;
     gap: 8px;
-    padding-top: 8px;
+    padding-top: 10px;
   }
 
   .table-header strong {
-    font-size: 19px;
+    font-size: 24px;
   }
 
   .brand-line {
@@ -1359,6 +1379,10 @@ select {
   .chain-meter span,
   .tile-glow {
     transition-duration: 80ms;
+  }
+
+  .chain-meter span {
+    animation: none !important;
   }
 
   .confetti-burst {
