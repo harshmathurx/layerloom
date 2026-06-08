@@ -153,16 +153,19 @@ describe("app settings", () => {
     expect(screen.getByRole("button", { name: "Request hint" })).toHaveProperty("disabled", true);
   });
 
-  it("opens controls directly under the mobile toggle before the board", () => {
+  it("opens only setup controls under the mobile toggle before the board", () => {
     mockCompactViewport(true);
     render(<App />);
 
     fireEvent.click(screen.getByRole("button", { name: "Show controls" }));
 
-    const inlinePanel = document.querySelector(".play-column > .panel-column");
-    expect(inlinePanel).toBeTruthy();
-    expect(inlinePanel?.previousElementSibling?.className).toContain("table-header");
-    expect(inlinePanel?.nextElementSibling?.className).toContain("board-stage");
+    const setupPanel = document.querySelector(".play-column > .setup-panel");
+    const secondaryPanels = document.querySelector(".play-column > .mobile-secondary-panels");
+    expect(setupPanel).toBeTruthy();
+    expect(setupPanel?.previousElementSibling?.className).toContain("table-header");
+    expect(setupPanel?.nextElementSibling?.className).toContain("board-stage");
+    expect(secondaryPanels).toBeTruthy();
+    expect(secondaryPanels?.previousElementSibling?.className).toContain("status-line");
   });
 
   it("keeps generator diagnostics out of the player stats panel", () => {

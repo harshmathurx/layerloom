@@ -9,4 +9,11 @@ describe("mobile layout", () => {
     expect(css).toContain("width: 100%");
     expect(css).toContain("--gap: 4px");
   });
+
+  it("stacks the HUD before the title can overlap run metrics", () => {
+    const css = readFileSync("src/styles.css", "utf8");
+    expect(css).toContain("@media (max-width: 820px)");
+    expect(css).toContain("grid-template-columns: minmax(0, 1fr) auto");
+    expect(css).toContain("grid-column: 1 / -1");
+  });
 });

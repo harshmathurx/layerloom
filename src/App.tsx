@@ -214,32 +214,41 @@ export default function App() {
     setHintNotice(undefined);
   }
 
-  const controlsPanel = controlsOpen ? (
-    <div className="panel-column">
-      <aside className="side-panel setup-panel" id="controls-panel">
-        <h2>Controls</h2>
-        <div className="control-bar">
-          <ModeSelect value={mode} onChange={(nextMode) => replaceSettings({ mode: nextMode })} />
-          <ThemePicker value={themeId} onChange={(nextTheme) => replaceSettings({ themeId: nextTheme })} />
-          <label className="toggle">
-            <input type="checkbox" checked={colorblind} onChange={(event) => replaceSettings({ colorblind: event.target.checked })} />
-            Colorblind cues
-          </label>
-          <label className="toggle">
-            <input type="checkbox" checked={hintsEnabled} onChange={(event) => replaceSettings({ hintsEnabled: event.target.checked })} />
-            Manual hints
-          </label>
-          <button className="text-button instructions-toggle" type="button" aria-expanded={instructionsOpen} aria-controls="instructions-panel" onClick={() => setInstructionsOpen((open) => !open)}>
-            <BookOpen size={16} />
-            {instructionsOpen ? "Hide instructions" : "Instructions"}
-          </button>
-        </div>
-      </aside>
+  const setupPanel = controlsOpen ? (
+    <aside className="side-panel setup-panel" id="controls-panel">
+      <h2>Controls</h2>
+      <div className="control-bar">
+        <ModeSelect value={mode} onChange={(nextMode) => replaceSettings({ mode: nextMode })} />
+        <ThemePicker value={themeId} onChange={(nextTheme) => replaceSettings({ themeId: nextTheme })} />
+        <label className="toggle">
+          <input type="checkbox" checked={colorblind} onChange={(event) => replaceSettings({ colorblind: event.target.checked })} />
+          Colorblind cues
+        </label>
+        <label className="toggle">
+          <input type="checkbox" checked={hintsEnabled} onChange={(event) => replaceSettings({ hintsEnabled: event.target.checked })} />
+          Manual hints
+        </label>
+        <button className="text-button instructions-toggle" type="button" aria-expanded={instructionsOpen} aria-controls="instructions-panel" onClick={() => setInstructionsOpen((open) => !open)}>
+          <BookOpen size={16} />
+          {instructionsOpen ? "Hide instructions" : "Instructions"}
+        </button>
+      </div>
+    </aside>
+  ) : null;
+  const secondaryPanels = controlsOpen ? (
+    <>
       {instructionsOpen ? <InstructionsPanel /> : null}
       <StatsPanel state={game} stats={stats} />
       <ShareResult state={game} />
+    </>
+  ) : null;
+  const desktopControlsPanel = controlsOpen ? (
+    <div className="panel-column">
+      {setupPanel}
+      {secondaryPanels}
     </div>
   ) : null;
+  const mobileSecondaryPanels = controlsOpen ? <div className="panel-column mobile-secondary-panels">{secondaryPanels}</div> : null;
 
   return (
     <main
@@ -278,7 +287,7 @@ export default function App() {
               <SlidersHorizontal size={18} />
             </button>
           </div>
-          {compactControls ? controlsPanel : null}
+          {compactControls ? setupPanel : null}
           <div className="board-stage">
             <div className="stage-sheen" aria-hidden="true" />
             <Board state={game} theme={theme} profile={profile} colorblind={colorblind} brokenTileId={brokenTileId} hintedTileIds={hintedTileIds} onSelect={handleSelect} />
@@ -292,8 +301,9 @@ export default function App() {
             {statusMeta ? <em>{statusMeta}</em> : null}
           </div>
           {game.completed ? <CompletionPanel state={game} onNewPuzzle={newPuzzle} /> : null}
+          {compactControls ? mobileSecondaryPanels : null}
         </div>
-        {!compactControls ? controlsPanel : null}
+        {!compactControls ? desktopControlsPanel : null}
       </section>
     </main>
   );
