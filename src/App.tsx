@@ -10,6 +10,9 @@ import { ModeSelect } from "./components/ModeSelect";
 import { ShareResult } from "./components/ShareResult";
 import { StatsPanel } from "./components/StatsPanel";
 import { ThemePicker } from "./components/ThemePicker";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
 import { getDifficulty } from "./lib/difficulty";
 import { generateDailyPuzzle, generatePuzzle } from "./lib/generator";
 import { createGameState, noMovesRemain, selectTile, undo } from "./lib/gameState";
@@ -230,11 +233,14 @@ export default function App() {
   }
 
   const setupPanel = controlsOpen ? (
-    <aside className="side-panel setup-panel" id="controls-panel">
-      <h2>Controls</h2>
-      <div className="control-bar">
+    <Card id="controls-panel" className="setup-panel">
+      <CardHeader className="pb-3 pt-4 px-4">
+        <CardTitle className="text-[10px] uppercase tracking-[0.1em] text-muted-foreground font-bold">Controls</CardTitle>
+      </CardHeader>
+      <CardContent className="px-4 pb-4 pt-0 space-y-3">
         <ModeSelect value={mode} onChange={(nextMode) => replaceSettings({ mode: nextMode })} />
         <ThemePicker value={themeId} onChange={(nextTheme) => replaceSettings({ themeId: nextTheme })} />
+        <Separator />
         <label className="toggle">
           <input type="checkbox" checked={colorblind} onChange={(event) => replaceSettings({ colorblind: event.target.checked })} />
           Colorblind cues
@@ -243,12 +249,19 @@ export default function App() {
           <input type="checkbox" checked={hintsEnabled} onChange={(event) => replaceSettings({ hintsEnabled: event.target.checked })} />
           Manual hints
         </label>
-        <button className="text-button instructions-toggle" type="button" aria-expanded={instructionsOpen} aria-controls="instructions-panel" onClick={() => setInstructionsOpen((open) => !open)}>
-          <BookOpen size={16} />
+        <Separator />
+        <Button
+          variant="outline"
+          className="w-full gap-2 font-semibold text-sm instructions-toggle"
+          aria-expanded={instructionsOpen}
+          aria-controls="instructions-panel"
+          onClick={() => setInstructionsOpen((open) => !open)}
+        >
+          <BookOpen size={15} />
           {instructionsOpen ? "Hide instructions" : "Instructions"}
-        </button>
-      </div>
-    </aside>
+        </Button>
+      </CardContent>
+    </Card>
   ) : null;
   const secondaryPanels = controlsOpen ? (
     <>
@@ -300,9 +313,15 @@ export default function App() {
                   <strong>{theme.name}</strong>
                   <p className="brand-line">{boardMeta}</p>
                 </div>
-                <button className="icon-button controls-toggle" type="button" aria-label={controlsOpen ? "Hide controls" : "Show controls"} aria-expanded={controlsOpen} onClick={() => setControlsOpen((open) => !open)}>
-                  <SlidersHorizontal size={18} />
-                </button>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  aria-label={controlsOpen ? "Hide controls" : "Show controls"}
+                  aria-expanded={controlsOpen}
+                  onClick={() => setControlsOpen((open) => !open)}
+                >
+                  <SlidersHorizontal size={16} />
+                </Button>
               </div>
             </div>
             {compactControls ? setupPanel : null}
@@ -314,9 +333,9 @@ export default function App() {
               </div>
             </div>
             <div className="status-line" role="status">
-              <strong>{statusText}</strong>
-              <span>{guidanceText}</span>
-              {statusMeta ? <em>{statusMeta}</em> : null}
+              <span className="status-label">{statusText}</span>
+              <span className="status-guide">{guidanceText}</span>
+              {statusMeta ? <span className="status-meta">{statusMeta}</span> : null}
             </div>
             {game.completed ? <CompletionPanel state={game} onNewPuzzle={newPuzzle} /> : null}
             {compactControls ? mobileSecondaryPanels : null}
