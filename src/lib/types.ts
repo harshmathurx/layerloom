@@ -114,6 +114,7 @@ export interface MoveResult {
   sharedLayerIds: string[];
   clearedTileIds: string[];
   scoreDelta: number;
+  usedHint?: boolean;
 }
 
 export interface GameSnapshot {

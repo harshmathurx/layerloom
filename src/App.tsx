@@ -13,7 +13,7 @@ import { ThemePicker } from "./components/ThemePicker";
 import { getDifficulty } from "./lib/difficulty";
 import { generateDailyPuzzle, generatePuzzle } from "./lib/generator";
 import { createGameState, noMovesRemain, selectTile, undo } from "./lib/gameState";
-import { legalMoveIds, sharedVisibleLayerIds } from "./lib/solver";
+import { findFullClearRoute, legalMoveIds, sharedVisibleLayerIds } from "./lib/solver";
 import { loadSettings, loadStats, recordCompletion, saveSettings } from "./lib/storage";
 import { getTheme } from "./lib/themes";
 import type { GameMode, GameState, StoredStats } from "./lib/types";
@@ -163,6 +163,8 @@ export default function App() {
       .map((tileId) => {
         const tile = game.tiles.find((candidate) => candidate.id === tileId);
         if (!tile || tile.id === activeTile.id) return undefined;
+        const next = selectTile(game, tileId, false);
+        if (!next.completed && !findFullClearRoute(next.tiles, next.activeTileId)) return undefined;
         const sharedCount = sharedVisibleLayerIds(activeTile, tile).length;
         return { tileId, rank: sharedCount * 10 - tile.layers.length + (tile.bridge ? 1 : 0) };
       })
@@ -196,7 +198,12 @@ export default function App() {
   }
 
   function handleUndo() {
-    setGame((current) => undo(current));
+    setGame((current) => {
+      if (current.lastMove?.usedHint) {
+        setHintsUsed((used) => Math.max(0, used - 1));
+      }
+      return undo(current);
+    });
     setBrokenTileId(undefined);
     setHintedTileIds([]);
     setHintNotice(undefined);

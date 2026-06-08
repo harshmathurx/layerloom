@@ -137,7 +137,8 @@ export function selectTile(state: GameState, tileId: string, hintsUsed = false):
     kind: nextState.completed ? "complete" : "valid",
     sharedLayerIds: removed,
     clearedTileIds,
-    scoreDelta
+    scoreDelta,
+    usedHint: hintsUsed
   };
   return nextState;
 }

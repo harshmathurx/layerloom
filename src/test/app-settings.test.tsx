@@ -139,6 +139,22 @@ describe("app settings", () => {
     expect(screen.getByLabelText("Run identity").textContent).toContain("Hints2");
   });
 
+  it("undo refunds a hint when the undone move used it", () => {
+    render(<App />);
+
+    const firstTile = screen.getAllByRole("button", { name: /^Tile / })[0];
+    fireEvent.click(firstTile);
+    fireEvent.click(screen.getByRole("button", { name: "Request hint" }));
+    expect(screen.getByLabelText("Run identity").textContent).toContain("Hints2");
+
+    const hintedTile = document.querySelector(".tile-hint");
+    expect(hintedTile).toBeTruthy();
+    fireEvent.click(hintedTile!);
+    fireEvent.click(screen.getByRole("button", { name: "Undo move" }));
+
+    expect(screen.getByLabelText("Run identity").textContent).toContain("Hints3");
+  });
+
   it("can disable manual hints without resetting the active puzzle", () => {
     render(<App />);
 

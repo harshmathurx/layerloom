@@ -20,7 +20,7 @@ export function hasLegalMove(tiles: TileModel[], activeTileId?: string): boolean
   return legalMoveIds(tiles, activeTileId).length > 0;
 }
 
-export function findFullClearRoute(tiles: TileModel[]): string[] | undefined {
+export function findFullClearRoute(tiles: TileModel[], preferredStartId?: string): string[] | undefined {
   const endpoints = new Map<string, string[]>();
   for (const tile of tiles) {
     for (const layer of tile.layers) {
@@ -55,7 +55,9 @@ export function findFullClearRoute(tiles: TileModel[]): string[] | undefined {
   const oddVertices = activeVertices.filter((id) => (adjacency.get(id)?.length ?? 0) % 2 === 1);
   if (oddVertices.length !== 0 && oddVertices.length !== 2) return undefined;
 
-  const start = oddVertices[0] ?? activeVertices[0];
+  const preferredStart = preferredStartId && adjacency.has(preferredStartId) ? preferredStartId : undefined;
+  if (preferredStart && oddVertices.length === 2 && !oddVertices.includes(preferredStart)) return undefined;
+  const start = preferredStart ?? oddVertices[0] ?? activeVertices[0];
   const used = new Set<string>();
   const stack = [start];
   const route: string[] = [];

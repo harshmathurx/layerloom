@@ -151,6 +151,12 @@ describe("layered chain engine", () => {
     }
   });
 
+  it("full-clear routes respect the required active tile", () => {
+    const puzzle = board([tile("a", ["ab"], 0), tile("b", ["ab", "bc"], 1), tile("c", ["bc", "cd"], 2), tile("d", ["cd"], 3)]);
+    expect(findFullClearRoute(puzzle.tiles, "a")).toEqual(["a", "b", "c", "d"]);
+    expect(findFullClearRoute(puzzle.tiles, "b")).toBeUndefined();
+  });
+
   it("solver rejects impossible boards", () => {
     const impossible = board([tile("a", ["x"], 0), tile("b", ["y"], 1)]);
     expect(impossible.metrics.possible).toBe(false);
