@@ -1,127 +1,132 @@
 # 00. Research
 
-## What We Know
+## Problem Statement
 
-Layerloom is a browser puzzle game where players clear a board by selecting tiles that share visible layer attributes. The product already supports:
+Players who enjoy pattern recognition puzzles have no daily game that feels physically crafted. Wordle solved the word niche. Connections solved the category niche. The tactile, visual, chain-linking niche — where the joy is seeing a route materialise through overlapping marks — has no memorable product.
 
-- Daily deterministic puzzles by date, mode, and theme.
-- Generated puzzles for replay.
-- Nine modes: Calm, Classic, Expert, Grandmaster, Chaos, Memory Fog, Lockstep, Blitz, Perfect Route.
-- Themed visual grammars with palettes, motifs, surfaces, and animation personalities.
-- Score, current combo, longest combo, mistakes, timer, stats, and share result.
-- Colorblind cues using category, motif, and cue data rather than color alone.
+Layerloom is that product. It is not a word game in disguise. It is a spatial pattern game where the mechanic IS the visual: stacked translucent layers that share marks across tiles.
 
-The current UI is functional and playable. The complete redesign must make the board easier to scan, make state changes more satisfying, and give the product a distinctive identity.
+---
 
-## Product Hypothesis
+## Emotional Core
 
-Layerloom is for puzzle players who enjoy pattern recognition more than word trivia or reflex action. The strongest product emotion is "I can see the route now." The interface should support a loop of inspection, commitment, and release.
+The one feeling the product must amplify: **"I can see it now."**
 
-Emotional core:
+Not the satisfaction of completing a task. The specific moment of visual recognition — when overlapping marks on two tiles resolve into a navigable route. This is a focused, quiet, cerebral pleasure. It is closer to solving a cryptic crossword than to the dopamine spike of match-3. The UI must protect and reward that state of focused attention.
+
+The player loop:
 
 ```
-Focus  ->  Read  ->  Commit  ->  Peel  ->  Share
+Focus  →  Read  →  Commit  →  Peel  →  Pause  →  See the next route
 ```
 
-The board is the product. Side panels and setup controls support the board; they should never visually compete with it.
+Every design decision serves the transition from Commit to Peel: the moment a valid chain is confirmed and a shared layer dissolves from both tiles. That is the product's signature moment.
+
+---
 
 ## Register
 
-Layerloom should use the Characterful register.
+Theatrical. Layerloom is a game — the UI is not a container for content, it is the content. Every surface communicates the physical metaphor of stacked printed films on a proofing lightbox.
 
 ```
-Density:       Sparse ...xxxx.. Dense
-Expression:    Quiet ....xxxx. Loud
-Risk:          Safe  .....xxx. Bold
-Convention:    Novel ..xxxx... Familiar
+Density:       Sparse  ░░░████░░  Dense
+Expression:    Quiet   ░░░████░░  Loud
+Convention:    Novel   ░░████░░░  Familiar
+Risk:          Safe    ░░░░████░  Bold
 ```
 
-Implications:
+Navigation, controls, and forms stay conventional (Jakob's Law). Tiles, board surface, progress, completion, and share result carry the theatrical register.
 
-- Navigation and controls remain conventional.
-- Tiles, board surface, progress, completion, and share result carry the product identity.
-- The primary domain artifact is the layered translucent puzzle tile.
-- Motion is part of meaning: selecting, matching, dissolving, and completing should all communicate game state.
+---
 
-## Audiences
+## Competitive Analysis
 
-### Daily Solver
+| Product | Core mechanic | Visual register | Primary failure |
+|---|---|---|---|
+| Wordle | word deduction | Restrained, newspaper | Not visual — no scanning pleasure |
+| Connections | category grouping | Pastel category cards | Trivial visual diff, no chain physics |
+| Quordle / Octordle | parallel Wordle | Dense grid, functional | Chrome of Wordle, no new feeling |
+| Mahjong Solitaire | tile matching | 3D skeuomorphic | Dated rendering, no layer concept |
+| Hue (color ordering) | perceptual sorting | Minimal circles | Single mechanic, no chain building |
+| Tametsi (minesweeper) | logical deduction | Dense, developer-aesthetic | No visual pleasure, pure logic |
 
-Plays one puzzle per day, wants a satisfying finish, compares streaks and score. Needs immediate clarity, short sessions, and a share output that feels worth posting.
+**Patterns to adopt:** Daily ritual + result sharing (Wordle). Minimal UI around a central game object (Hue). Spatial pattern over word trivia.
 
-Jobs:
+**Patterns to reject:** Pastel category cards that treat every state identically (Connections). Full 3D skeuomorphism that obscures layer information (Mahjong). Dashboard chrome that competes with the game surface.
 
-- Start the daily puzzle without setup friction.
-- Understand the current valid chain.
-- Recover from one mistake without feeling punished by UI opacity.
-- Share a compact result.
+**The gap:** No daily puzzle game uses translucent layer mechanics with a craft-object visual identity. The niche is empty.
 
-### Pattern Strategist
+---
 
-Explores hard modes, studies board metrics, optimizes combo routes. Needs dense but legible information and reliable feedback.
+## Research Questions
 
-Jobs:
+1. How do first-time players decide which tile to select first, before understanding the matching rule?
+2. How quickly do players infer that "shared layer" means the visible mark — not color or shape category?
+3. When a chain breaks from an invalid move, what do players assume they did wrong?
+4. Do players look at the status line during active chains, or only after a match result?
+5. Does the layer-dissolve animation communicate the mechanic, or does it just look like a reward?
+6. How do players describe the game to someone else after 3 minutes?
 
-- Compare difficulty modes quickly.
-- Inspect subtle layer similarities.
-- Understand why a tile is active, hinted, cleared, decoy, or bridge.
-- Trust that the interface is not hiding critical information.
+---
 
-### Casual Explorer
+## Insight Statements
 
-Changes themes, plays relaxed modes, enjoys the visual craft. Needs inviting defaults and low pressure.
+1. First-time players need to **see** the overlap before they understand it conceptually. Explicit matching rule text is skipped; successful invalid-then-valid feedback teaches the rule.
+2. Players who finish their first valid chain often replay the move mentally. The dissolve animation is the teaching moment — if it is purely cosmetic, the rule never clicks.
+3. The status line is read after the move resolves, not before. Copy should confirm what happened, not prescribe the next move.
+4. Players with a high scan tolerance (Pattern Strategists) want board states that differ visually without being labeled. They resent badge iconography that talks down to them.
+5. The share result is a social identity artifact, not a utility. Players share when the output looks like it was designed to be shared — not like a console log.
+6. Mode names (Easy/Medium/Hard) are less useful than names that signal intent: Calm, Classic, Expert.
 
-Jobs:
+---
 
-- Try a puzzle with no explanation wall.
-- See that color is decorative, not the only signal.
-- Discover themes without leaving the board.
+## Archetypes
 
-## Research Assumptions To Validate
+### The Daily Solver (primary)
 
-These are assumptions, not facts:
+Behavior: One puzzle per day. Wants to complete it, see the score, share it. Returns because the daily ritual is satisfying.
+Context: Morning or commute. 5-10 minutes. Often mobile.
+Primary job: Complete the daily puzzle and produce a result worth sharing.
+Frustration: Unclear why a move was invalid. Losing progress without knowing how to recover.
+Motivation: Streak, score comparison with yesterday's self.
+Tolerance: Low. If the board is unreadable, they stop.
+Quote: "I just want to know what I did wrong and keep going."
 
-- Players can learn the rule through board feedback faster than through instructions.
-- The current mode list is too long for first-run players unless grouped by intent.
-- The most valuable stat in-session is current combo; lifetime stats are secondary.
-- Theme identity matters most after the first game, not before.
-- Hints should look like affordances on the tile surface, not generic outlines.
-- Share text should be compact enough for social posting but expressive enough to feel branded.
+**Design decisions resolve in favor of the Daily Solver.** When the Pattern Strategist's information density conflicts with the Daily Solver's scan speed, scan speed wins.
 
-## Competitive And Adjacent Landscape
+### The Pattern Strategist
 
-The useful comparisons are not visual clones. They are product behaviors:
+Behavior: Hard modes, full route planning, studies metrics.
+Context: Seated, desktop, focused session.
+Primary job: Find the optimal route. Understand why the board is hard.
+Frustration: Status copy that over-explains. Animation that delays next move analysis.
+Motivation: Best chain, clean run on high difficulty, solver metrics.
+Tolerance: High for density, low for condescension.
 
-- Wordle: daily ritual, result sharing, restrained screen count.
-- Zach Gage-style puzzles: clarity through minimal but characterful systems.
-- Pattern matching games: visual scanning, fast state feedback, low explanation burden.
-- Craft/material interfaces: tactile states, surfaces, layers, and physical metaphors.
+### The Casual Explorer
 
-Position:
+Behavior: Tries themes, plays Calm mode, does not track stats.
+Context: Mobile, low pressure, aesthetic enjoyment.
+Primary job: A pleasing 5-minute visual experience.
+Frustration: Friction in setup. Needing to read rules.
+Motivation: Beautiful board, satisfying peel interaction.
+Tolerance: High for slowness, low for confusion.
 
-Layerloom should not look like a mobile match-3 game, a generic board game, or a dashboard. It should look like a precise tabletop puzzle made from stacked printed films.
+---
 
-## Research Plan
+## Assumptions To Validate
 
-Phase 1, before broad release:
+- Players learn the matching rule through invalid-then-valid feedback faster than through instructions.
+- The most valuable in-session metric is current combo, not lifetime stats.
+- Hints should look like an affordance on the tile surface, not an outer highlight ring.
+- Theme identity matters after the first game — players tolerate the default theme on first run.
+- Share text compact enough for social posting needs at most 4 lines.
 
-- 5 moderated first-play sessions, 20 minutes each.
-- 3 experienced puzzle players, 2 casual players.
-- Tasks: complete Calm, switch to Classic, identify why a move is valid, enable colorblind cues, copy share result.
-- Capture: time to first valid move, invalid moves before comprehension, moments of hesitation, verbal rule explanation.
+---
 
-Phase 2, after redesign prototype:
-
-- Unmoderated mobile test at 360px and 390px widths.
-- Compare old and new first-run comprehension.
-- Heatmap or clickstream: tile selection order, setup interactions, share clicks.
-- Accessibility audit: keyboard-only play, screen reader labels, reduced motion.
-
-Success criteria:
-
-- 80% of first-play users can explain the matching rule after 3 moves.
-- Median time to first move under 12 seconds.
-- No critical keyboard trap or unreadable tile state.
-- Colorblind mode preserves all route information.
-- Share click rate improves after completion.
-
+**Quality gates:**
+- [ ] Emotional core is a specific feeling, not a product description.
+- [ ] Every insight traces to a user behavior, not a preference.
+- [ ] Primary archetype is named and design conflicts resolve in their favor.
+- [ ] Competitive analysis identifies the specific gap, not just "we're different."
+- [ ] Register is set with a justification.

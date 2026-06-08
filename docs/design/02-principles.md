@@ -1,107 +1,94 @@
 # 02. Principles
 
-## 1. The Board Is The Interface
+These are tradeoffs, not aspirations. Each one says what is being chosen and what is being given up. When two design decisions conflict, the earlier principle wins.
 
-The board receives the strongest contrast, largest surface, and richest motion. Panels are tools, not destinations.
+---
 
-Do:
+## 1. The board earns every pixel of contrast; the chrome earns nothing
 
-- Allocate first attention to the active tile and route.
-- Keep score and setup close but visually subordinate.
-- Make the board playable before decorative detail loads.
+The board is the product. All other surfaces exist to support it without competing with it. When the HUD, panels, or status line become visually interesting, the board becomes a detail.
 
-Do not:
+Tradeoff: setup controls and stats look quieter than a comparable dashboard would — they feel deliberately restrained, even sparse. That restraint is the product's confidence, not an oversight.
 
-- Place instructions, panels, or banners above the board on mobile.
-- Let theme controls compete with tile scanning.
+Grounded in: Daily Solvers stop when the board is unreadable. Pattern Strategists resent chrome that interrupts scan speed. Both archetypes orient to the board first.
 
-## 2. Layers Must Feel Removable
+---
 
-The core action is not clicking; it is peeling away shared visual layers. The design should make every valid move feel like material being lifted.
+## 2. State is communicated before style
 
-Do:
+Every tile state — active, legal, hint, cleared, bridge, decoy, broken, fog — must be distinguishable at 50% opacity, in grayscale, and with color disabled. Visual style is applied on top of legible state, never instead of it.
 
-- Animate matched layers out of the tile, not the entire tile.
-- Show depth through shadow, translucency, and texture.
-- Preserve the cleared tile as a ghosted physical slot.
+Tradeoff: tile states cannot all look like variations on "pretty." Some states must look ugly on purpose — the broken state should look wrong, not merely different.
 
-Do not:
+Grounded in: Players who misread hint as active, or cleared as disabled, fail silently. They don't know the rule broke; they think they're playing correctly.
 
-- Use generic confetti as the main reward.
-- Make all tile states differ only by border color.
+---
 
-## 3. Color Supports, Shape Carries
+## 3. The layer dissolves; the tile does not
 
-Layerloom already has colorblind-ready data. The redesign must continue treating color as helpful but non-essential.
+The core mechanic is peeling a shared mark from two tiles, not eliminating tiles. The dissolve animation is the teaching mechanic. If a matched layer fades generically, players never understand what they matched.
 
-Do:
+Tradeoff: the dissolve animation is the most expensive animation in the product. It gets the most engineering attention. Other state transitions are instant or minimal.
 
-- Pair color with motif, line style, cue dots, and shape.
-- Test active, hint, bridge, decoy, cleared, and failed states without hue.
-- Keep contrast AA for text and controls.
+Grounded in: Research assumption 1 — players learn the rule through the feedback animation, not through instructions. The dissolve is the instruction.
 
-Do not:
+---
 
-- Use red/green alone for validity.
-- Hide route-critical marks behind low opacity.
+## 4. Pressure reads as fact, not alarm
 
-## 4. Pressure Is Visible, Not Loud
+Timed modes and mistake limits must communicate urgency without turning the interface into a warning panel. Numbers state the situation; visual weight confirms it only at critical thresholds.
 
-Timed and mistake-limited modes should feel tense without turning the interface into an alarm panel.
+Tradeoff: the board does not shake, flash, or pulse when a mistake happens. Players who want dramatic feedback will find Layerloom underreactive. That is intentional.
 
-Do:
+Grounded in: Pattern Strategists, the demanding players, resent interfaces that interrupt analysis. Daily Solvers are discouraged by punishment aesthetics.
 
-- Make Time and Mistakes enter the score strip only when relevant.
-- Use compact state labels: Ready, Chain live, No routes, Limit reached, Complete.
-- Let board state communicate consequences.
+---
 
-Do not:
+## 5. One visual treatment per surface
 
-- Shake the whole interface on mistakes.
-- Replace calm analysis with warning-heavy copy.
+The board stage has one visual treatment: a warm backlit surface with fine registration lines. Tiles have one treatment: a translucent film with printed marks. Buttons have one treatment: flat with a shadow and a focus ring. No surface stacks treatments — no tile with grain AND glow AND outer ring AND corner mark AND texture overlay.
 
-## 5. Distinctive, Not Decorative
+Tradeoff: the product can look "less rich" than games that pile visual effects. It should look more designed, not more decorated.
 
-Every distinctive visual choice must help the player understand a tactile layered puzzle.
+Grounded in: "Distinctive, not decorative" is the brand position. The competitive gap identified in research is the absence of craft-object aesthetics in the puzzle game space.
 
-Do:
+---
 
-- Use translucent sheets, registration marks, worktable texture, and peel motion.
-- Keep controls familiar and low-friction.
-- Make the share result feel like a printed puzzle receipt.
+## 6. The share result is a printed artifact
 
-Do not:
+The completion state and share output must feel worth posting. Not because they contain sparkles or badges, but because the result text looks like it was designed to exist as a standalone object — compact, distinctive, structured like a proof slip.
 
-- Add unrelated illustrations.
-- Use generic game neon, fantasy styling, or dashboard cards.
+Tradeoff: the completion state resists generic game celebration iconography. No confetti shower as the primary reward. The motion is a registration sweep; the artifact is the score slip.
 
-## 6. One Signature Detail Per Surface
+Grounded in: Insight 5 — players share when the output looks designed. Social sharing is a product metric; the share result format is a product decision.
 
-The product should feel designed because each surface has one memorable job, not because every surface has a visual effect.
+---
 
-Do:
+## 7. Clarity is the delight
 
-- Give the brand mark the stacked-sheet motif.
-- Give the board the loom-frame treatment.
-- Give tiles the removable-layer interaction.
-- Give share the printed-slip form.
+Players love Layerloom because the route becomes readable. Not because the interface performs around them. The signature moment — layer peeling from both tiles simultaneously — is satisfying precisely because it confirms understanding, not because it is visually spectacular.
 
-Do not:
+Tradeoff: the product will not appeal to players who want visual spectacle. It will appeal deeply to players who want to feel clever. Designing for both simultaneously produces neither.
 
-- Put glow, grain, gradients, shadows, marks, and borders on the same object.
-- Use sparkle, magic, or generic celebration imagery as the brand.
+Grounded in: Emotional core: "I can see it now." The feeling is cognitive, not visceral. The design serves that register.
 
-## 7. Clarity Is The Delight
+---
 
-Players should love Layerloom because the route becomes readable, not because the UI performs around them.
+| # | Principle | Tradeoff |
+|---|---|---|
+| 1 | Board earns contrast; chrome earns nothing | Controls look deliberately sparse |
+| 2 | State before style | Some states must look intentionally wrong |
+| 3 | Layer dissolves, tile does not | Dissolve gets the engineering budget |
+| 4 | Pressure reads as fact, not alarm | Underreactive by design |
+| 5 | One visual treatment per surface | Less rich-looking than effects-heavy games |
+| 6 | Share result is a printed artifact | No generic celebration iconography |
+| 7 | Clarity is the delight | Not built for players who want spectacle |
 
-Do:
+---
 
-- Make active, legal, invalid, cleared, and locked states instantly distinguishable.
-- Keep the rules close to the board when needed.
-- Reward good moves with precise motion and metric response.
-
-Do not:
-
-- Hide state changes behind aesthetic effects.
-- Treat decorative complexity as personality.
+**Quality gates:**
+- [ ] Every principle makes an explicit tradeoff — not just a goal.
+- [ ] No two principles contradict each other.
+- [ ] Each principle is falsifiable against a real design decision.
+- [ ] Each traces to research findings, archetypes, or observed user behavior.
+- [ ] The set can resolve a design conflict without requiring a tie-breaker outside the list.

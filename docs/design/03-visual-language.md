@@ -2,134 +2,193 @@
 
 ## Direction
 
-Layerloom should feel like a quiet loom table: measured thread lines, translucent tiles, and exact ink marks. The product should be memorable through restraint and interaction, not through decorative volume.
-
-Reference language:
+A printmaker's registration table. The board is a proofing lightbox: warm, backlit, exact. Tiles are acetate color separation films — translucent, stacked, carrying precise printed marks. The brand is the press mark.
 
 ```
-Material: translucent film, woven thread, warm paper, etched ink
-Mood: focused, clever, composed
-Gesture: select, align, peel, reveal
+Material:   acetate film · cotton paper · letterpress ink · registration grid
+Mood:       focused · precise · crafted · quiet
+Gesture:    peel · align · register · reveal
 ```
 
-## Color Tokens
+This is not a dark-mode game. It is not a clean flat-white productivity tool. It is the warm, specific amber of a lightbox in a printmaker's studio — a surface that exists because it makes marks readable.
 
-Keep the system under 18 color tokens. Theme palettes still provide per-puzzle accents; these tokens define the shell.
+---
 
-```
---color-paper:        #f6f0e4
---color-paper-warm:   #eee1c8
---color-table:        #d8ded2
---color-table-ink:    #172124
---color-ink:          #101719
---color-ink-muted:    #53605e
---color-line:         #b6b2a3
---color-sheet:        rgba(255, 252, 240, 0.78)
---color-sheet-deep:   rgba(238, 225, 200, 0.82)
---color-active:       #111719
---color-success:      #2f7f73
---color-warning:      #b86a33
---color-danger:       #a4483d
---color-focus:        #2457c5
---color-share:        #fff8df
---color-shadow:       rgba(16, 23, 25, 0.18)
-```
+## Color
 
-Theme accent mapping:
+The palette has one brave choice: **press vermillion** (`#C23B28`). This is the accent. It is the color of the letterpress proof mark — specific, historical, absent from the puzzle game category. It appears on the brand mark, the mode indicator, the active tile edge in game chrome, and the completion registration sweep. It is used precisely and never as atmosphere.
 
 ```
---theme-ground: theme.palette[0]
---theme-primary: theme.palette[1]
---theme-secondary: theme.palette[2]
---theme-tertiary: theme.palette[3]
---theme-flash: theme.palette[4]
+Shell tokens:
+--color-paper:        #F7F2E9   cotton paper — warm, toothy, not beige
+--color-paper-warm:   #FFF4D6   lightbox glow — amber of backlit paper
+--color-table:        #E0D8CC   studio surface — aged desk
+--color-table-ink:    #1C1410   letterpress charcoal
+--color-ink:          #1C1410   deep warm ink — not cold black
+--color-ink-muted:    #7A6B5E   warm mid — receding text
+--color-ink-dim:      #A8978C   warm placeholder — registration note
+--color-line:         #C2B6A6   registration guide — printed rule
+--color-sheet:        rgba(255, 248, 220, 0.82)   lightbox paper
+--color-active:       #1C1410
+
+--color-brand:        #C23B28   press vermillion — THE accent
+--color-success:      #3D7A5E   registration green
+--color-warning:      #B86830   amber proof mark
+--color-danger:       #9B3020   failed registration — deep press red
+--color-focus:        #2457C5   blue registration dot
+--color-shadow:       rgba(28, 20, 16, 0.14)
 ```
 
-Rules:
+Mode edge colors (the top border and state accent of the game console):
 
-- Never use a one-note palette across the shell.
-- Theme color may enrich tile content and progress, but the shell remains stable.
-- State colors are secondary to shape, icon, and text.
+```
+easy:    --mode-edge: #3D7A5E   registration green
+medium:  --mode-edge: #B86830   amber
+hard:    --mode-edge: #9B3020   press red
+```
+
+Why vermillion and not the safe category default (blue):
+- Every word/connection puzzle uses blue or neutral.
+- Vermillion creates tension with the warm paper background without overpowering it.
+- At small sizes (brand mark node, mode dot) it is unmistakable.
+- It reads as a craftsperson's mark — not a tech product's primary.
+
+Color usage rules:
+- Shell tokens define the chrome. Theme palettes define tile content and progress only.
+- State colors are secondary to shape, motif, and text — never the sole state signal.
+- Brand vermillion appears on at most 2 surfaces per viewport simultaneously.
+- No radial color blooms behind the interface. No full-page atmospheric tinting.
+
+Contrast requirements (WCAG AA):
+- `--color-ink` on `--color-paper`: ≥ 9:1 ✓
+- `--color-ink-muted` on `--color-paper`: ≥ 4.5:1 — verify
+- `--color-brand` on `--color-paper`: ≥ 4.5:1 — verify at all use sizes
+- All tile state differences must pass in grayscale simulation.
+
+---
 
 ## Typography
 
-Use available system fonts unless a webfont is deliberately added later.
-
-Tokens:
+The display face is the product's voice made visible. Layerloom uses **Fraunces** — a variable optical-size serif designed for editorial printing. At large sizes, Fraunces has refined ball terminals, high optical contrast, and a quality that reads as designed artifact rather than web component. It is loaded as a Google Font. The pairing with Inter creates genuine contrast: printed title against functional interface.
 
 ```
---font-ui: Inter, ui-sans-serif, system-ui, sans-serif
---font-display: ui-serif, Georgia, "Times New Roman", serif
---font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace
+--font-display:  "Fraunces", Georgia, "Times New Roman", serif
+--font-ui:       Inter, ui-sans-serif, system-ui, -apple-system, sans-serif
+--font-mono:     "SF Mono", SFMono-Regular, ui-monospace, Menlo, Consolas, monospace
 ```
 
 Scale:
 
 ```
-label:     11px / 1.1 / 800 / uppercase
-body-sm:   13px / 1.35 / 600
-body:      15px / 1.45 / 500
-metric:    22px / 1.0 / 850
-title:     34px / 0.95 / 780
-display:   48px / 0.92 / 760
+label:      11px / 1.1 / 700 / uppercase / +0.06em tracking
+body-sm:    13px / 1.35 / 450
+body:       15px / 1.5  / 450
+metric:     22px / 1.0  / 700 / mono
+heading:    32px / 0.98 / 600 / display
+display:    48px / 0.93 / 600 / display
 ```
 
-Rules:
+Display-to-body ratio: 48 ÷ 15 = **3.2:1** — dramatic hierarchy, not gradual.
 
-- Letter spacing is 0 unless uppercase labels require subtle positive tracking.
+Fraunces usage:
+- Game title "Layerloom" in HUD: `heading` scale.
+- Completion heading (e.g., "31-thread clear"): `display` scale.
+- Board theme name: `heading` scale.
+- Everywhere else: Inter.
+
+Mono usage:
+- Seed date and mode run ID.
+- All numeric metrics (chain, score, hints, time).
+- Share result output.
+- Solver metrics in Run panel.
+
+Rules:
 - No viewport-based font scaling.
-- Use mono for seed/date, share output, and exact difficulty numbers.
-- Use display serif sparingly for the brand and completion moment.
+- Uppercase labels carry `+0.06em` tracking only — not body text.
+- Metric numerals are always mono to prevent layout shift when numbers increment.
+
+---
 
 ## Spacing
 
+Base unit: 4px.
+
 ```
---space-1: 4px
---space-2: 8px
---space-3: 12px
---space-4: 16px
---space-5: 20px
---space-6: 24px
---space-8: 32px
---space-10: 40px
+--space-1:   4px
+--space-2:   8px
+--space-3:   12px
+--space-4:   16px
+--space-5:   20px
+--space-6:   24px
+--space-8:   32px
+--space-10:  40px
 ```
 
 Rules:
+- Board tile gap: 7–9px desktop, 4–5px mobile.
+- Panel internal rhythm: 12px between grouped elements.
+- No nested visual cards — panels are one level deep.
+- HUD metrics use fixed-width cells; numbers do not reflow neighboring elements.
 
-- Board gaps stay compact: 4-9px based on viewport.
-- Panel spacing uses 12px internal rhythm.
-- No nested visual cards.
-- Stable dimensions for HUD metrics, icon buttons, board grid, and tiles.
+---
 
-## Shape And Surface
+## Shape and Surface
 
 Radii:
 
 ```
-tile:       6px desktop, 5px mobile
-button:     7px
-panel:      8px
-stage:      8px
+tile:     6px desktop / 5px mobile
+button:   6px
+panel:    8px
+stage:    10px
+input:    7px
 ```
+
+Radius is precise, not expressive. No pill shapes. Nothing approaches zero (cold, technical) or 16px+ (playful). Layerloom lives in the range that reads as "manufactured object."
 
 Surface treatments:
 
-- App shell: calm woven canvas, no ornamental blobs or glow fields.
-- Board stage: loom frame with faint warp/weft measurement lines.
-- Tile: translucent sheet with one crisp registration cue.
-- Cleared tile: empty sheet slot, not removed from layout.
-- Share result: printed receipt/slip, mono type, compact score stamp.
+```
+App shell:     warm cotton paper — #F7F2E9 with no ornamental effects
+Board stage:   lightbox amber — #FFF4D6, inset shadow, fine registration grid
+               One effect: the warm glow. Nothing else.
+Tile (fresh):  translucent sheet over tile surface — precise printed marks
+               One effect: the printed-film opacity overlay. Nothing else.
+Tile (cleared): empty sheet slot — translucent ghost, grid preserved
+               Communicates "this slot is cleared" without disappearing
+Side panel:    paper surface — #F7F2E9, left border in mode-edge color
+Share result:  proof slip — #FFF8DF background, mono type, compact
+```
 
-Restraint rules:
-
+Restraint rules (from principle 5):
 - One visual effect per surface.
-- No sparkle iconography.
-- No radial color blooms behind the interface.
-- Theme color appears as accent and content, not as full-page atmosphere.
+- Grain: only if it communicates texture, not decoration.
+- Shadow: one direction, tinted warm (`--color-shadow`), not cold gray.
+- No blobs, glows, mesh gradients, or radial atmospheric effects behind chrome.
+
+---
+
+## Elevation
+
+Two levels only:
+
+```
+Level 0:  flat — panels, labels, inputs on paper surface
+Level 1:  raised — game console on table surface
+          box-shadow: 0 2px 0 var(--color-shadow), 0 12px 32px rgba(28,20,16,0.10)
+
+Tile base shadow (communicates physical stack height):
+          box-shadow: [stack]px [stack]px 0 rgba(28,20,16,0.28)
+          where [stack] scales with initialLayerCount (2–5px)
+
+Active tile elevation:
+          translateY(-2px) — physical lift off the surface
+          No shadow increase — the lift communicates enough
+```
+
+---
 
 ## Motion
-
-Tokens:
 
 ```
 --motion-fast:      120ms
@@ -142,32 +201,47 @@ Tokens:
 
 Motion meanings:
 
-- Hover/focus: small lift, never layout shift.
-- Active: slow registration pulse.
-- Valid match: layer dissolves/peels, score pops once.
-- Invalid: active line breaks, no aggressive shake.
-- Complete: table receives a brief radial sweep from theme accents.
+```
+Hover / focus:    2px translateY — physical lift, 120ms ease-out
+Active pulse:     none by default; only a strong border change
+Valid match:      layer-dissolve at 420ms — this is the signature motion
+Invalid move:     border flash at 520ms — break, not alarm
+Completion:       registration sweep across board stage, 900ms — one breath
+```
 
-Reduced motion:
+The layer dissolve is the one motion that receives disproportionate design investment. It should feel like acetate film being lifted off a surface, not a fade-out. It uses `translateY(-3px) scale(1.06)` combined with opacity-out. Every other animation is invisible by comparison — that asymmetry is intentional.
 
-- Disable pulses and sweeps.
-- Keep instant state changes and opacity transitions under 100ms.
+Reduced motion: disable layer-dissolve and completion sweep. Keep instant state changes (border, opacity) at ≤80ms.
 
-## Logo
+---
 
-Compact SVG mark:
+## Brand Mark
+
+The mark is two offset rectangles (representing stacked tiles) with a printed thread curve and a vermillion registration node.
 
 ```svg
 <svg width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="Layerloom">
-  <rect x="10" y="14" width="36" height="36" rx="6" fill="#f6f0e4" stroke="#101719" stroke-width="2"/>
-  <rect x="18" y="10" width="36" height="36" rx="6" fill="#eee1c8" fill-opacity=".78" stroke="#101719" stroke-width="2"/>
-  <path d="M24 28c7-10 17-10 24 0M24 36c7 10 17 10 24 0" fill="none" stroke="#2f7f73" stroke-width="3" stroke-linecap="round"/>
-  <circle cx="36" cy="32" r="3" fill="#b86a33"/>
+  <rect x="10" y="14" width="36" height="36" rx="6"
+        fill="#F7F2E9" stroke="#1C1410" stroke-width="2"/>
+  <rect x="18" y="10" width="36" height="36" rx="6"
+        fill="#FFF4D6" fill-opacity=".80" stroke="#1C1410" stroke-width="2"/>
+  <path d="M24 28c7-10 17-10 24 0M24 36c7 10 17 10 24 0"
+        fill="none" stroke="#3D7A5E" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="36" cy="32" r="3.5" fill="#C23B28"/>
 </svg>
 ```
 
-Usage:
+The vermillion dot is the registration mark — the point where the layers align. This is the brand's visual identity at small sizes.
 
-- HUD mark: 36px.
-- Favicon/app icon: render on warm paper background.
-- Do not use the mark as a repeating background pattern.
+Usage: 36px in HUD. Favicon renders on `--color-paper` background.
+
+---
+
+**Quality gates:**
+- [ ] All contrast ratios documented and verified AA compliant.
+- [ ] Color token count ≤ 18.
+- [ ] Brand accent (`--color-brand`) cannot be described as "safe for the category."
+- [ ] Display typeface is specified by name, not by generic family.
+- [ ] Display-to-body ratio ≥ 3:1.
+- [ ] Each surface treatment lists exactly one visual effect.
+- [ ] Motion meanings specify which motion is the signature and which are invisible.

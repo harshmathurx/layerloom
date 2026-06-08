@@ -2,207 +2,200 @@
 
 ## Product Shape
 
-Layerloom should open directly into the playable puzzle. No landing page, no instructional gate, no marketing surface.
+Open directly into the daily puzzle. No marketing surface, no instructional gate, no tutorial wall. The board is visible before any interaction. The rule is learned by playing.
 
-Primary screen:
+Primary screen (desktop, controls open):
 
 ```
-+----------------------------------------------------------------+
-| Brand / mode / date          Combo  Best  Score  Time  Actions |
-+----------------------------------------------------------------+
-|                                                                |
-|  Theme + board state                                           |
-|  +---------------------------------------------+  +----------+  |
-|  |                                             |  | Setup    |  |
-|  |              Layered board                  |  | Run      |  |
-|  |                                             |  | Share    |  |
-|  +---------------------------------------------+  +----------+  |
-|  Progress + concise status                                      |
-|                                                                |
-+----------------------------------------------------------------+
++────────────────────────────────────────────────────────────────+
+│  ◈ Layerloom   CLASSIC · 2026-06-08     [Chain][Score][Hints]  │
+│  ──────────────────────────────────────────────────────────────│
+│  FIBROUS VELLUM                                   [≡]          │
+│  Paper Garden                                                   │
+│  20 tiles / 3 layers / 2 hints                                  │
+├────────────────────────────────────────────────────────────────┤
+│                                                     ┌──────────┤
+│  ┌──────────────────────────────────────────────┐  │  Setup   │
+│  │                                              │  │  ───     │
+│  │               Layered board                  │  │  Run     │
+│  │                                              │  │  ───     │
+│  └──────────────────────────────────────────────┘  │  Share   │
+│  ▓▓▓▓▓▓▒▒▒▒▒▒▒▒░░░░░░░░░░░░░░░  62% cleared       └──────────┤
+│  Chain live  ·  Layer lifted +12 pts  ·  2 hints left          │
++────────────────────────────────────────────────────────────────+
 ```
 
 Mobile structure:
 
 ```
-+----------------------------------+
-| Brand/date/actions               |
-| Combo / Score / Time             |
-| Theme/state                      |
-| Board                            |
-| Progress/status                  |
-| Setup                            |
-| Run                              |
-| Share                            |
-+----------------------------------+
++──────────────────────+
+│ ◈ Layerloom  [↩][↺]  │
+│ CLASSIC · 2026-06-08 │
+│ Chain  Score  Hints  │
+│ Paper Garden    [≡]  │
+│ ──────────────────── │
+│ Board (100% width)   │
+│ ── Progress ──────── │
+│ Status line          │
+│ ── Setup ─────────── │  (below fold, scroll)
+│ ── Run ────────────  │
+│ ── Share ──────────  │
++──────────────────────+
 ```
 
-The board must remain above secondary panels on mobile.
+The board must appear above the fold on every supported viewport.
 
-## Navigation
+---
 
-There is one route today: the game screen. In-product navigation is local:
+## Navigation Model
 
-- Mode select changes the puzzle.
-- Theme select changes the puzzle.
-- New puzzle generates a replay board.
-- Undo reverses one move.
-- Share copies the current result.
+There is one screen. In-product navigation is entirely local:
 
-Future routes can exist for archive, profile, and rules, but they are not part of this redesign.
+- Mode select → board regenerates immediately for today's date.
+- Theme select → board regenerates immediately for today's date.
+- New puzzle → generates a replay board from current mode/theme.
+- Undo → reverses one move.
+- Controls toggle → shows/hides setup and secondary panels.
+- Share copy → clipboard action.
+
+No routing. No back button. No deep links beyond the game itself.
+
+---
 
 ## Information Priority
 
-Priority order:
+```
+1  Board                     → receives maximum contrast and space
+2  Active state / route      → immediate, unmistakable
+3  Current combo and score   → visible always, compact
+4  Time / mistake pressure   → conditional on mode, enters when relevant
+5  Mode and date             → in HUD, secondary weight
+6  Setup controls            → available but visually subordinate
+7  Lifetime stats            → available behind toggle
+8  Solver metrics            → available in Run panel
+9  Share output              → passive until complete, then emphasized
+```
 
-1. Board
-2. Active state and legal route feedback
-3. Current combo and score
-4. Time or mistake pressure when applicable
-5. Mode and date
-6. Setup controls
-7. Lifetime stats
-8. Difficulty solver metrics
-9. Share output
+When the side panel is hidden, the board column is full-width and centered. No information is lost; it is available through the controls toggle.
 
-This hierarchy means the side panel should be visually quieter than the board, even when it contains useful information.
+---
 
 ## Content Model
 
 ### Puzzle
 
-Fields:
-
-- `id`: stable generated identifier.
-- `date`: ISO date, required.
-- `mode`: one of the supported game modes.
-- `themeId`: selected visual grammar.
-- `cols`, `rows`: board dimensions.
-- `tiles`: ordered tile models.
-- `solutionRoute`: generated route.
-- `metrics`: solver difficulty data.
-
-Lifecycle:
-
 ```
-generated -> active -> completed | failed | replaced
+date          ISO date — defines daily seed
+mode          easy | medium | hard
+themeId       visual grammar identifier
+cols, rows    board dimensions
+tiles         ordered tile models
+solutionRoute generated clearable route
+metrics       solver difficulty analysis
 ```
+
+Lifecycle: `generated → active → completed | failed | replaced`
 
 ### Tile
 
-Fields:
-
-- `id`: stable tile id.
-- `row`, `col`: board position.
-- `layers`: visible layer instances.
-- `initialLayerCount`: original depth.
-- `bridge`: rare connector status.
-- `decoy`: visual similarity status.
-
-Lifecycle:
-
 ```
-fresh -> active -> matched -> partially cleared -> cleared
+id               stable identifier
+row, col         board position
+layers           visible layer instances (ordered, top-first)
+initialLayerCount original depth
+bridge           rare connector bonus
+decoy            visual similarity flag
 ```
+
+Lifecycle: `fresh → active → matched → partially-cleared → cleared`
 
 ### Layer
 
-Fields:
-
-- `category`: shape, ring, line, texture, dot, mark, border, cutout, corner, symbol.
-- `motif`: visual motif string.
-- `color`: decorative and semantic visual token.
-- `cue`: text cue for accessibility and colorblind support.
-- `contrast`: generated contrast score.
-
-Lifecycle:
-
 ```
-visible -> matched -> dissolving -> removed
+category    texture | shape | ring | line | dot | mark | border | cutout | corner
+motif       visual motif string — drives rendering
+color       decorative + semantic token
+cue         text cue for colorblind and screen reader support
 ```
 
-### Player Stats
+Lifecycle: `visible → matched → dissolving → removed`
 
-Fields:
+---
 
-- `played`, `completed`, `streak`, `bestCombo`, `bestScore`, `lastCompletionDate`, `badges`.
+## Core Flows
 
-Lifecycle:
+### First play
 
-```
-new -> accumulated -> reset only by user action
-```
+1. Player lands. Board visible, no required interaction to see the game.
+2. Player selects any tile. Anchor state activates immediately.
+3. UI distinguishes: active tile, legal next tiles (if hints enabled), and cleared tiles.
+4. Player selects a tile sharing a visible layer.
+5. Shared layer dissolves from both tiles. Combo and score increment.
+6. Player continues from the new active tile or picks a new anchor.
+7. Board clears → completion state activates.
 
-## User Flows
+Critical failure path: Player selects a non-matching tile. Active tile breaks. Combo resets. Status line reads the result plainly. Player can undo or continue.
 
-### First Play
+### Change mode
 
-1. Player lands on the daily puzzle.
-2. Board is visible without scrolling on desktop and near the top on mobile.
-3. Player selects any tile as anchor.
-4. UI emphasizes the active tile and, when mode allows, possible next tiles.
-5. Player selects a matching tile.
-6. Shared layers dissolve from both tiles.
-7. Combo and progress respond immediately.
+1. Player opens controls toggle.
+2. Selects mode. No confirmation dialog on first change.
+3. Board regenerates. Timer, mistake limits, board dimensions, and hints update instantly.
+4. If confirmation is ever added, it must trigger only after at least one valid move.
 
-### Change Mode
-
-1. Player opens mode select in Setup.
-2. Selects mode.
-3. Puzzle regenerates for the current date, theme, and mode.
-4. Timer, mistake limits, hints, board size, and stats display update.
-
-Guardrail: changing mode is allowed immediately. If a confirmation is added later, it should only appear after at least one valid move.
-
-### Complete And Share
+### Complete and share
 
 1. Final layer clears.
-2. Board enters completion state.
-3. Progress reaches 100%.
-4. Share panel moves from passive to celebratory.
-5. Copy action confirms success.
+2. Completion state activates: board receives a brief registration sweep.
+3. Completion panel rises below the board.
+4. Share panel border strengthens; copy action is prominent.
+5. Copy confirms via status live region.
+
+---
 
 ## Layout Rules
 
-Desktop:
-
+Desktop (≥1080px):
 - Max content width: 1280px.
-- Board column owns available space.
-- Side rail width: 300-340px.
-- HUD uses brand left, score center, actions right.
-- Board stage uses stable aspect ratio from `cols / rows`.
+- Board column: `minmax(0, 1fr)`.
+- Side rail: 296–320px when controls open, hidden otherwise.
+- HUD: brand left, metrics center, actions right.
 
-Tablet:
+Tablet (768–1079px):
+- Side rail collapses to 3-column panel row under the board.
+- Board remains full column width.
 
-- Side rail collapses into a three-column panel row under board.
-- Board remains full width with max playable size.
+Mobile (<700px):
+- App padding: 8–12px.
+- HUD: brand above, score strip below, stacked.
+- Board: 100% width.
+- Panels stack below board, scroll into view.
+- No text overlays tiles under any state.
 
-Mobile:
-
-- App padding: 12px.
-- HUD wraps score below brand.
-- Board width: 100%.
-- Panels stack.
-- No text may overlay tiles.
+---
 
 ## Wireframe States
 
-### Active Chain
-
+Active chain:
 ```
-[Active tile]  dark edge + soft internal glow
-[Legal tile]   etched hint mark if hints are on
-[Decoy tile]   quieter texture, no false glow
-[Cleared tile] translucent ghost, still occupies grid
+Active tile:    dark registration edge + internal glow from theme primary
+Legal tile:     etched hint marks at inset — not an outer ring
+Cleared tile:   translucent ghost, grid slot preserved
+Decoy tile:     quieter substrate, no route glow
 ```
 
-### Failure States
+Failure states:
+```
+No routes:      status line states it plainly, undo and new puzzle remain reachable
+Mistake limit:  board locks, cursor communicates lock, actions remain available
+Time expired:   board locks, timer reads 0:00, share emphasizes final state
+```
 
-- No routes: status line becomes direct and calm.
-- Mistake limit reached: board locks; actions remain available.
-- Time expired: board locks; share shows final state.
+---
 
-### Empty And Loading
-
-The game is local and generated synchronously today. If loading is introduced, show the board stage as a faint grid of blank sheets, not a spinner-first screen.
-
+**Quality gates:**
+- [ ] Board appears above fold without scrolling at 360px, 768px, and 1280px.
+- [ ] Navigation depth is zero — there is one screen.
+- [ ] Priority list has 9 levels; no two levels share a rank.
+- [ ] Every core flow has a failure path specified.
+- [ ] Mobile layout specifies what is hidden (nothing critical) vs. stacked (secondary panels).
