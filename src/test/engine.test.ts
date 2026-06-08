@@ -32,16 +32,16 @@ function board(tiles: TileModel[]): PuzzleBoard {
     id: "test",
     seed: {
       date: "2026-06-07",
-      mode: "classic" as const,
+      mode: "medium" as const,
       themeId: "paper-garden",
-      difficulty: "Classic",
+      difficulty: "Medium",
       cols: tiles.length,
       rows: 1
     },
     cols: tiles.length,
     rows: 1,
     themeId: "paper-garden",
-    mode: "classic" as const,
+    mode: "medium" as const,
     tiles,
     solutionRoute: tiles.map((item) => item.id)
   };
@@ -50,8 +50,8 @@ function board(tiles: TileModel[]): PuzzleBoard {
 
 describe("layered chain engine", () => {
   it("seeded generation returns the same board for the same seed", () => {
-    const a = generatePuzzle({ date: "2026-06-07", mode: "classic", themeId: "paper-garden" });
-    const b = generatePuzzle({ date: "2026-06-07", mode: "classic", themeId: "paper-garden" });
+    const a = generatePuzzle({ date: "2026-06-07", mode: "medium", themeId: "paper-garden" });
+    const b = generatePuzzle({ date: "2026-06-07", mode: "medium", themeId: "paper-garden" });
     expect(JSON.stringify(a.tiles)).toBe(JSON.stringify(b.tiles));
     expect(a.solutionRoute).toEqual(b.solutionRoute);
   });
@@ -130,8 +130,8 @@ describe("layered chain engine", () => {
   });
 
   it("daily puzzle is stable by date", () => {
-    const a = generateDailyPuzzle("classic", "neon-loom", "2026-06-07");
-    const b = generateDailyPuzzle("classic", "neon-loom", "2026-06-07");
+    const a = generateDailyPuzzle("medium", "neon-loom", "2026-06-07");
+    const b = generateDailyPuzzle("medium", "neon-loom", "2026-06-07");
     expect(a.id).toBe(b.id);
     expect(a.tiles[0].layers.map((item) => item.id)).toEqual(b.tiles[0].layers.map((item) => item.id));
   });
@@ -148,20 +148,20 @@ describe("layered chain engine", () => {
     expect(trivial.metrics.rejectionReasons).toContain("universal layer density");
   });
 
-  it("Classic boards support long chains", () => {
-    const classic = generatePuzzle({ date: "2026-06-07", mode: "classic", themeId: "paper-garden" });
-    expect(classic.metrics.maxComboEstimate).toBeGreaterThanOrEqual(20);
+  it("Medium boards support long chains", () => {
+    const medium = generatePuzzle({ date: "2026-06-07", mode: "medium", themeId: "paper-garden" });
+    expect(medium.metrics.maxComboEstimate).toBeGreaterThanOrEqual(18);
   });
 
-  it("Grandmaster boards require planning and are not random-click trivial", () => {
-    const grandmaster = generatePuzzle({ date: "2026-06-07", mode: "grandmaster", themeId: "brass-garden" });
-    expect(grandmaster.metrics.maxComboEstimate).toBeGreaterThanOrEqual(45);
-    expect(grandmaster.metrics.randomClearRate).toBeLessThan(0.38);
-    expect(grandmaster.metrics.branchingFactor).toBeLessThan(grandmaster.tiles.length * 0.32);
+  it("Hard boards require planning and are not random-click trivial", () => {
+    const hard = generatePuzzle({ date: "2026-06-07", mode: "hard", themeId: "brass-garden" });
+    expect(hard.metrics.maxComboEstimate).toBeGreaterThanOrEqual(30);
+    expect(hard.metrics.randomClearRate).toBeLessThan(0.42);
+    expect(hard.metrics.branchingFactor).toBeLessThan(hard.tiles.length * 0.34);
   });
 
   it("colorblind layer data never relies on color alone", () => {
-    const puzzle = generatePuzzle({ date: "2026-06-07", mode: "classic", themeId: "aurora-glyphs" });
+    const puzzle = generatePuzzle({ date: "2026-06-07", mode: "medium", themeId: "aurora-glyphs" });
     for (const generatedTile of puzzle.tiles) {
       for (const generatedLayer of generatedTile.layers) {
         expect(generatedLayer.cue.length).toBeGreaterThan(0);

@@ -13,6 +13,7 @@ import { ThemePicker } from "./components/ThemePicker";
 import { getDifficulty } from "./lib/difficulty";
 import { generateDailyPuzzle, generatePuzzle } from "./lib/generator";
 import { createGameState, noMovesRemain, selectTile, undo } from "./lib/gameState";
+import { legalMoveIds, sharedVisibleLayerIds } from "./lib/solver";
 import { loadSettings, loadStats, recordCompletion, saveSettings } from "./lib/storage";
 import { getTheme } from "./lib/themes";
 import type { GameMode, GameState, StoredStats } from "./lib/types";
@@ -30,22 +31,33 @@ function initialState() {
 
 export default function App() {
   const [initial] = useState(() => initialState());
-  const [{ mode, themeId, colorblind }, setSettingsState] = useState(initial.settings);
+  const [{ mode, themeId, colorblind, hintsEnabled }, setSettingsState] = useState(initial.settings);
   const [game, setGame] = useState<GameState>(initial.state);
   const [stats, setStats] = useState<StoredStats>(() => loadStats());
   const [controlsOpen, setControlsOpen] = useState(false);
   const [instructionsOpen, setInstructionsOpen] = useState(false);
   const [brokenTileId, setBrokenTileId] = useState<string | undefined>();
+  const [hintedTileIds, setHintedTileIds] = useState<string[]>([]);
+  const [hintsUsed, setHintsUsed] = useState(0);
+  const [hintNotice, setHintNotice] = useState<string | undefined>();
   const [timeLeft, setTimeLeft] = useState<number | undefined>(() => getDifficulty(mode).timedSeconds);
   const profile = getDifficulty(mode);
   const theme = useMemo(() => getTheme(themeId), [themeId]);
+  const activeTile = game.tiles.find((tile) => tile.id === game.activeTileId);
+  const legalHintIds = useMemo(() => legalMoveIds(game.tiles, game.activeTileId), [game.tiles, game.activeTileId]);
   const noMoves = noMovesRemain(game);
   const limitReached = profile.mistakeLimit !== undefined && game.mistakes >= profile.mistakeLimit;
   const timeExpired = timeLeft === 0;
   const locked = limitReached || timeExpired;
+  const hintsRemaining = Math.max(0, profile.hintLimit - hintsUsed);
+  const canRequestHint = Boolean(hintsEnabled && hintsRemaining > 0 && hintedTileIds.length === 0 && activeTile && activeTile.layers.length > 0 && legalHintIds.length > 0 && !game.completed && !locked && !noMoves);
   const progress = Math.round((game.tiles.filter((tile) => tile.layers.length === 0).length / game.tiles.length) * 100);
   const mistakesLeft = profile.mistakeLimit === undefined ? undefined : Math.max(0, profile.mistakeLimit - game.mistakes);
-  const statusMeta = [timeLeft !== undefined && !game.completed ? `${timeLeft}s left` : undefined, mistakesLeft !== undefined && !game.completed ? `${mistakesLeft} mistakes left` : undefined]
+  const statusMeta = [
+    timeLeft !== undefined && !game.completed ? `${timeLeft}s left` : undefined,
+    mistakesLeft !== undefined && !game.completed ? `${mistakesLeft} mistakes left` : undefined,
+    !game.completed ? (hintsEnabled ? `${hintsRemaining} hints left` : "hints off") : undefined
+  ]
     .filter(Boolean)
     .join(" / ");
   const statusText = game.completed
@@ -56,30 +68,40 @@ export default function App() {
         ? "Thread snapped"
         : limitReached
           ? "Run sealed"
-          : game.lastMove?.kind === "invalid"
-            ? "False match"
-            : game.lastMove?.kind === "valid"
-              ? "Layer lifted"
-              : game.activeTileId
-                ? "Thread caught"
-                : "Find the first thread";
+          : hintedTileIds.length > 0
+            ? "Hint marked"
+            : game.lastMove?.kind === "invalid"
+              ? "False match"
+              : game.lastMove?.kind === "valid"
+                ? "Layer lifted"
+                : game.activeTileId
+                  ? "Thread caught"
+                  : "Find the first thread";
   const guidanceText = game.completed
     ? "Start another board or copy your result."
     : timeExpired || limitReached
       ? "Use undo or start a fresh puzzle."
     : noMoves
       ? "Undo the last move and choose a tile with a visible match."
+    : hintedTileIds.length > 0
+      ? hintedTileIds.length === 1
+        ? "One legal continuation is marked. The hint has been spent."
+        : `${hintedTileIds.length} legal continuations are marked. The hint has been spent.`
+    : hintNotice
+      ? hintNotice
     : game.lastMove?.kind === "invalid"
       ? "It looked close, but the visible layer was different."
     : game.lastMove?.kind === "valid"
       ? `The thread continues from here.${game.lastMove.scoreDelta ? ` +${game.lastMove.scoreDelta} points.` : ""}`
     : game.activeTileId
-      ? "Choose a tile that shares one visible layer with this one."
+      ? hintsEnabled
+        ? "Choose a matching tile, or spend a hint to mark a legal continuation."
+        : "Choose a tile that shares one visible layer with this one."
       : "Pick a tile. The next move has to echo one of its marks.";
 
   useEffect(() => {
-    saveSettings({ mode, themeId, colorblind });
-  }, [mode, themeId, colorblind]);
+    saveSettings({ mode, themeId, colorblind, hintsEnabled });
+  }, [mode, themeId, colorblind, hintsEnabled]);
 
   useEffect(() => {
     if (!profile.timedSeconds || game.completed || noMoves || limitReached || timeLeft === 0) return;
@@ -95,8 +117,8 @@ export default function App() {
     }
   }, [game.completed]);
 
-  function replaceSettings(next: { mode?: GameMode; themeId?: string; colorblind?: boolean }) {
-    const updated = { mode, themeId, colorblind, ...next };
+  function replaceSettings(next: { mode?: GameMode; themeId?: string; colorblind?: boolean; hintsEnabled?: boolean }) {
+    const updated = { mode, themeId, colorblind, hintsEnabled, ...next };
     setSettingsState(updated);
     const puzzleChanged = updated.mode !== mode || updated.themeId !== themeId;
     if (puzzleChanged) {
@@ -104,6 +126,12 @@ export default function App() {
       setGame(createGameState(board));
       setBrokenTileId(undefined);
       setTimeLeft(getDifficulty(updated.mode).timedSeconds);
+      setHintedTileIds([]);
+      setHintsUsed(0);
+      setHintNotice(undefined);
+    } else if (next.hintsEnabled === false) {
+      setHintedTileIds([]);
+      setHintNotice("Hints are off for this run.");
     }
   }
 
@@ -112,15 +140,66 @@ export default function App() {
     setGame(createGameState(board));
     setBrokenTileId(undefined);
     setTimeLeft(profile.timedSeconds);
+    setHintedTileIds([]);
+    setHintsUsed(0);
+    setHintNotice(undefined);
+  }
+
+  function rankedHintIds(): string[] {
+    if (!activeTile) return [];
+    return legalHintIds
+      .map((tileId) => {
+        const tile = game.tiles.find((candidate) => candidate.id === tileId);
+        if (!tile || tile.id === activeTile.id) return undefined;
+        const sharedCount = sharedVisibleLayerIds(activeTile, tile).length;
+        return { tileId, rank: sharedCount * 10 - tile.layers.length + (tile.bridge ? 1 : 0) };
+      })
+      .filter((item): item is { tileId: string; rank: number } => Boolean(item))
+      .sort((a, b) => b.rank - a.rank || a.tileId.localeCompare(b.tileId))
+      .slice(0, profile.hintRevealCount)
+      .map((item) => item.tileId);
+  }
+
+  function requestHint() {
+    if (!activeTile || activeTile.layers.length === 0) {
+      setHintNotice("Pick a starting tile before asking for a hint.");
+      return;
+    }
+    if (!hintsEnabled) {
+      setHintNotice("Turn manual hints on in Controls to use assists.");
+      return;
+    }
+    if (hintsRemaining <= 0) {
+      setHintNotice("No hints remain on this board.");
+      return;
+    }
+    const nextHints = rankedHintIds();
+    if (nextHints.length === 0) {
+      setHintNotice("No legal continuation is available from this tile.");
+      return;
+    }
+    setHintedTileIds(nextHints);
+    setHintsUsed((used) => used + 1);
+    setHintNotice(undefined);
+  }
+
+  function handleUndo() {
+    setGame((current) => undo(current));
+    setBrokenTileId(undefined);
+    setHintedTileIds([]);
+    setHintNotice(undefined);
   }
 
   function handleSelect(tileId: string, usedHint: boolean) {
     if (locked) return;
+    const hintApplied = usedHint && hintedTileIds.includes(tileId);
     setGame((current) => {
-      const next = selectTile(current, tileId, usedHint);
+      const next = selectTile(current, tileId, hintApplied);
       setBrokenTileId(next.lastMove?.kind === "invalid" ? tileId : undefined);
       return next;
     });
+    setHintedTileIds([]);
+    setHintNotice(undefined);
   }
 
   return (
@@ -147,7 +226,7 @@ export default function App() {
       }
     >
       {game.completed ? <ConfettiBurst /> : null}
-      <GameHUD state={game} profile={profile} onUndo={() => setGame((current) => undo(current))} onNewPuzzle={newPuzzle} />
+      <GameHUD state={game} profile={profile} hintsEnabled={hintsEnabled} hintsUsed={hintsUsed} canRequestHint={canRequestHint} onUndo={handleUndo} onNewPuzzle={newPuzzle} onRequestHint={requestHint} />
       <section className="workspace">
         <div className="play-column">
           <div className="table-header">
@@ -162,7 +241,7 @@ export default function App() {
           </div>
           <div className="board-stage">
             <div className="stage-sheen" aria-hidden="true" />
-            <Board state={game} theme={theme} profile={profile} colorblind={colorblind} brokenTileId={brokenTileId} onSelect={handleSelect} />
+            <Board state={game} theme={theme} profile={profile} colorblind={colorblind} brokenTileId={brokenTileId} hintedTileIds={hintedTileIds} onSelect={handleSelect} />
             <div className="chain-meter" role="progressbar" aria-label="Board cleared" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}>
               <span />
             </div>
@@ -184,6 +263,10 @@ export default function App() {
                 <label className="toggle">
                   <input type="checkbox" checked={colorblind} onChange={(event) => replaceSettings({ colorblind: event.target.checked })} />
                   Colorblind cues
+                </label>
+                <label className="toggle">
+                  <input type="checkbox" checked={hintsEnabled} onChange={(event) => replaceSettings({ hintsEnabled: event.target.checked })} />
+                  Manual hints
                 </label>
                 <button className="text-button instructions-toggle" type="button" aria-expanded={instructionsOpen} aria-controls="instructions-panel" onClick={() => setInstructionsOpen((open) => !open)}>
                   <BookOpen size={16} />

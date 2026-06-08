@@ -70,48 +70,24 @@ p {
   background: #f4f4ef;
 }
 
-.mode-calm {
+.mode-easy {
   --mode-wash: #f6f7f1;
   --mode-edge: rgba(44, 117, 104, 0.18);
 }
 
-.mode-classic {
+.mode-medium {
   --mode-wash: #f4f4ef;
   --mode-edge: rgba(32, 36, 31, 0.16);
 }
 
-.mode-blitz {
+.mode-hard {
   --mode-wash: #f7f0e8;
   --mode-edge: rgba(168, 74, 42, 0.28);
 }
 
-.mode-expert,
-.mode-grandmaster,
-.mode-perfect-route {
-  --mode-wash: #eff1f0;
-  --mode-edge: rgba(49, 74, 99, 0.26);
-}
-
-.mode-chaos,
-.mode-lockstep {
-  --mode-wash: #f3f1e8;
-  --mode-edge: rgba(181, 71, 93, 0.22);
-}
-
-.mode-memory-fog {
-  --mode-wash: #f1f2ed;
-  --mode-edge: rgba(118, 111, 98, 0.24);
-}
-
-.mode-calm,
-.mode-classic,
-.mode-blitz,
-.mode-expert,
-.mode-grandmaster,
-.mode-perfect-route,
-.mode-chaos,
-.mode-lockstep,
-.mode-memory-fog {
+.mode-easy,
+.mode-medium,
+.mode-hard {
   background: var(--mode-wash, #f4f4ef);
 }
 
@@ -234,7 +210,7 @@ h1 {
   align-items: center;
   justify-content: flex-end;
   gap: var(--space-4);
-  min-width: 190px;
+  min-width: 252px;
   color: var(--color-ink);
 }
 
@@ -309,6 +285,11 @@ h1 {
   cursor: not-allowed;
   opacity: 0.42;
   box-shadow: none;
+}
+
+.hint-button:not(:disabled) {
+  border-color: color-mix(in srgb, var(--theme-secondary), var(--color-ink) 18%);
+  background: color-mix(in srgb, var(--theme-secondary), white 78%);
 }
 
 .icon-button:hover:not(:disabled),
@@ -813,6 +794,13 @@ select {
   padding: 0 34px 0 10px;
   color: var(--color-ink);
   background: #ffffff;
+}
+
+.mode-help {
+  color: rgba(32, 36, 31, 0.58);
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.32;
 }
 
 .toggle {

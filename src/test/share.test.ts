@@ -30,7 +30,7 @@ describe("share result", () => {
     const state = {
       board: {
         seed: { date: "2026-06-07" },
-        mode: "perfect-route"
+        mode: "hard"
       },
       completed: true,
       currentCombo: 12,
@@ -39,6 +39,6 @@ describe("share result", () => {
       tiles: [tile(true), tile(true), tile(false), tile(false)]
     } as GameState;
 
-    expect(shareResult(state)).toBe("Layerloom 2026-06-07\nPerfect Route | 24-thread clear\n128 points\n[#####.....]");
+    expect(shareResult(state)).toBe("Layerloom 2026-06-07\nHard | 24-thread clear\n128 points\n[#####.....]");
   });
 });

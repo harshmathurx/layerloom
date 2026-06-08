@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { recordCompletion } from "../lib/storage";
+import { loadSettings, recordCompletion, saveSettings } from "../lib/storage";
 import type { StoredStats } from "../lib/types";
 
 const baseStats: StoredStats = {
@@ -58,5 +58,31 @@ describe("completion stats", () => {
 
     expect(dayTwo.streak).toBe(2);
     expect(skipped.streak).toBe(1);
+  });
+});
+
+describe("settings storage", () => {
+  beforeEach(() => {
+    Object.defineProperty(globalThis, "localStorage", {
+      configurable: true,
+      value: storageMock()
+    });
+  });
+
+  it("defaults to Easy with manual hints enabled", () => {
+    expect(loadSettings()).toEqual({ mode: "easy", themeId: "paper-garden", colorblind: false, hintsEnabled: true });
+  });
+
+  it("migrates old saved modes into the three-mode ladder", () => {
+    localStorage.setItem("layerloom:settings", JSON.stringify({ mode: "classic", themeId: "neon-loom", colorblind: true }));
+    expect(loadSettings()).toEqual({ mode: "medium", themeId: "neon-loom", colorblind: true, hintsEnabled: true });
+
+    localStorage.setItem("layerloom:settings", JSON.stringify({ mode: "grandmaster", themeId: "paper-garden", colorblind: false, hintsEnabled: false }));
+    expect(loadSettings()).toEqual({ mode: "hard", themeId: "paper-garden", colorblind: false, hintsEnabled: false });
+  });
+
+  it("persists the manual hint toggle", () => {
+    saveSettings({ mode: "hard", themeId: "brass-garden", colorblind: true, hintsEnabled: false });
+    expect(loadSettings()).toEqual({ mode: "hard", themeId: "brass-garden", colorblind: true, hintsEnabled: false });
   });
 });

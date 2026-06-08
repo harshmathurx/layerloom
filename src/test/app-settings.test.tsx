@@ -37,8 +37,9 @@ describe("app settings", () => {
     expect(screen.getByLabelText("Run identity").textContent).toContain("Thread");
     expect(screen.getByLabelText("Run identity").textContent).toContain("Score");
     expect(screen.getByText("Trace the shared marks. Lift the board clean.")).toBeTruthy();
-    expect(screen.getByRole("main").className).toContain("mode-classic");
+    expect(screen.getByRole("main").className).toContain("mode-easy");
     expect(screen.getByRole("button", { name: "Show controls" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Request hint" })).toHaveProperty("disabled", true);
     expect(screen.queryByText("Bridge tile: bonus connector")).toBeNull();
     expect(screen.queryByText("Board cleared: 0%")).toBeNull();
   });
@@ -75,6 +76,9 @@ describe("app settings", () => {
     fireEvent.click(screen.getByRole("button", { name: "Instructions" }));
     expect(screen.getByRole("heading", { name: "How to play" })).toBeTruthy();
     expect(screen.getByText("Every valid link starts with 1 point.")).toBeTruthy();
+    expect(screen.getByText("Easy has a smaller board, no timer, and 3 hints.")).toBeTruthy();
+    expect(screen.getByText("Medium has a classic board, a 5-minute timer, and 2 hints.")).toBeTruthy();
+    expect(screen.getByText("Hard has a dense board, a 3-minute timer, a mistake limit, and 1 hint.")).toBeTruthy();
     expect(screen.getByText("The split dot in a tile corner marks a bridge tile. Selecting one on a valid link adds a bonus.")).toBeTruthy();
     expect(screen.getByText("The long thread below the board shows how much of the board has been cleared.")).toBeTruthy();
     expect(screen.getByText(/Complete the daily puzzle to add to your streak/)).toBeTruthy();
@@ -100,6 +104,36 @@ describe("app settings", () => {
     expect(screen.getByRole("status").textContent).toContain("the visible layer was different");
     expect(screen.getByRole("main").className).toContain("combo-broken");
     expect(document.querySelectorAll(".tile-broken")).toHaveLength(1);
+  });
+
+  it("spends manual hints only when the player requests one", () => {
+    render(<App />);
+
+    const firstTile = screen.getAllByRole("button", { name: /^Tile / })[0];
+    fireEvent.click(firstTile);
+
+    expect(document.querySelectorAll(".tile-hint")).toHaveLength(0);
+    expect(screen.getByRole("status").textContent).toContain("spend a hint");
+
+    fireEvent.click(screen.getByRole("button", { name: "Request hint" }));
+
+    expect(document.querySelectorAll(".tile-hint").length).toBeGreaterThan(0);
+    expect(screen.getByRole("status").textContent).toContain("Hint marked");
+    expect(screen.getByLabelText("Run identity").textContent).toContain("Hints2");
+  });
+
+  it("can disable manual hints without resetting the active puzzle", () => {
+    render(<App />);
+
+    const firstTile = screen.getAllByRole("button", { name: /^Tile / })[0];
+    fireEvent.click(firstTile);
+
+    fireEvent.click(screen.getByRole("button", { name: "Show controls" }));
+    fireEvent.click(screen.getByLabelText("Manual hints"));
+
+    expect(screen.getByRole("status").textContent).toContain("Hints are off");
+    expect(screen.getByRole("status").textContent).toContain("Thread caught");
+    expect(screen.getByRole("button", { name: "Request hint" })).toHaveProperty("disabled", true);
   });
 
   it("keeps generator diagnostics out of the player stats panel", () => {

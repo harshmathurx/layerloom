@@ -1,13 +1,4 @@
-export type GameMode =
-  | "calm"
-  | "classic"
-  | "expert"
-  | "grandmaster"
-  | "chaos"
-  | "memory-fog"
-  | "lockstep"
-  | "blitz"
-  | "perfect-route";
+export type GameMode = "easy" | "medium" | "hard";
 
 export type LayerCategory =
   | "texture"
@@ -87,10 +78,12 @@ export interface ThemeGrammar {
 export interface DifficultyProfile {
   id: GameMode;
   label: string;
+  description: string;
   cols: number;
   rows: number;
   layersPerTile: number;
-  hints: "on" | "delayed" | "off";
+  hintLimit: number;
+  hintRevealCount: number;
   visualDecoys: number;
   rareBridgeEvery: number;
   mistakeLimit?: number;

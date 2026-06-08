@@ -12,6 +12,22 @@ const defaultStats: StoredStats = {
   badges: []
 };
 
+type StoredSettings = { mode: GameMode; themeId: string; colorblind: boolean; hintsEnabled: boolean };
+
+const defaultSettings: StoredSettings = {
+  mode: "easy",
+  themeId: "paper-garden",
+  colorblind: false,
+  hintsEnabled: true
+};
+
+function normalizeMode(value: unknown): GameMode {
+  if (value === "easy" || value === "medium" || value === "hard") return value;
+  if (value === "calm") return "easy";
+  if (value === "expert" || value === "grandmaster" || value === "chaos" || value === "lockstep" || value === "memory-fog" || value === "perfect-route" || value === "blitz") return "hard";
+  return "medium";
+}
+
 function normalizedDate(date: string): string {
   return date.slice(0, 10);
 }
@@ -55,15 +71,22 @@ export function recordCompletion(stats: StoredStats, date: string, score: number
   return next;
 }
 
-export function loadSettings(): { mode: GameMode; themeId: string; colorblind: boolean } {
+export function loadSettings(): StoredSettings {
   try {
     const raw = localStorage.getItem(settingsKey);
-    return raw ? JSON.parse(raw) : { mode: "classic", themeId: "paper-garden", colorblind: false };
+    if (!raw) return defaultSettings;
+    const parsed = JSON.parse(raw);
+    return {
+      ...defaultSettings,
+      ...parsed,
+      mode: normalizeMode(parsed.mode),
+      hintsEnabled: parsed.hintsEnabled ?? true
+    };
   } catch {
-    return { mode: "classic", themeId: "paper-garden", colorblind: false };
+    return defaultSettings;
   }
 }
 
-export function saveSettings(settings: { mode: GameMode; themeId: string; colorblind: boolean }) {
+export function saveSettings(settings: StoredSettings) {
   localStorage.setItem(settingsKey, JSON.stringify(settings));
 }

@@ -47,7 +47,7 @@ function signature(seed: PuzzleSeed): string {
 }
 
 export function generatePuzzle(options: GenerateOptions = {}): PuzzleBoard {
-  const mode = options.mode ?? "classic";
+  const mode = options.mode ?? "easy";
   const profile = getDifficulty(mode);
   const themeId = options.themeId ?? "paper-garden";
   const seed: PuzzleSeed = {
@@ -158,6 +158,6 @@ export function generatePuzzle(options: GenerateOptions = {}): PuzzleBoard {
   return accepted ?? best!;
 }
 
-export function generateDailyPuzzle(mode: GameMode = "classic", themeId = "paper-garden", date = todayISO()): PuzzleBoard {
+export function generateDailyPuzzle(mode: GameMode = "easy", themeId = "paper-garden", date = todayISO()): PuzzleBoard {
   return generatePuzzle({ mode, themeId, date });
 }
