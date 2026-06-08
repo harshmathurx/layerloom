@@ -12,7 +12,7 @@
     /* shadcn CSS variables */
     --background:            0 0% 100%;
     --foreground:            0 0% 7%;
-    --primary:               155 56% 26%;
+    --primary:               237 40% 39%;   /* natural indigo */
     --primary-foreground:    0 0% 100%;
     --secondary:             0 0% 96%;
     --secondary-foreground:  0 0% 7%;
@@ -24,7 +24,7 @@
     --destructive-foreground:0 0% 100%;
     --border:                214 13% 84%;
     --input:                 214 13% 84%;
-    --ring:                  155 56% 26%;
+    --ring:                  237 40% 39%;
     --radius:                6px;
   }
 
@@ -53,11 +53,11 @@
   --color-line:        #E5E7EA;
 
   /* Semantic */
-  --color-brand:       #1D6948;   /* Layerloom forest — specific, not generic */
-  --color-success:     #538D4E;
+  --color-brand:       #3B3F8A;   /* natural indigo — the textile dye */
+  --color-success:     #3D7A5E;
   --color-warning:     #C49B3C;
   --color-danger:      #C44027;
-  --color-focus:       #1D6948;
+  --color-focus:       #3B3F8A;
   --color-shadow:      rgba(18, 18, 18, 0.12);
 
   /* Legacy aliases for theme system */

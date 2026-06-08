@@ -26,12 +26,12 @@ function BrandMark() {
       className="flex-shrink-0"
     >
       <rect x="18" y="10" width="36" height="36" rx="6"
-        fill="hsl(var(--muted))" stroke="hsl(var(--foreground))" strokeWidth="2.5" />
+        fill="hsl(var(--muted))" stroke="hsl(var(--foreground))" strokeWidth="2" />
       <rect x="10" y="18" width="36" height="36" rx="6"
-        fill="white" stroke="hsl(var(--foreground))" strokeWidth="2.5" />
+        fill="white" stroke="hsl(var(--foreground))" strokeWidth="2" />
       <path d="M18 33c8-11 18-11 26 0M18 41c8 11 18 11 26 0"
-        fill="none" stroke="hsl(var(--primary))" strokeWidth="3.5" strokeLinecap="round" />
-      <circle cx="36" cy="37" r="4.5" fill="hsl(var(--primary))" />
+        fill="none" stroke="hsl(var(--primary))" strokeWidth="3" strokeLinecap="round" />
+      <circle cx="36" cy="37" r="4" fill="hsl(var(--primary))" />
     </svg>
   );
 }
