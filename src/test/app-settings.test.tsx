@@ -53,7 +53,7 @@ describe("app settings", () => {
     expect(document.querySelectorAll(".tile-hint")).toHaveLength(0);
     expect(screen.getByLabelText("Run identity").textContent).toContain("Thread");
     expect(screen.getByLabelText("Run identity").textContent).toContain("Score");
-    expect(screen.getByText("Trace the shared marks. Lift the board clean.")).toBeTruthy();
+    expect(screen.getByText("20 tiles / 2 layers / 3 hints")).toBeTruthy();
     expect(screen.getByRole("main").className).toContain("mode-easy");
     expect(screen.getByRole("button", { name: "Show controls" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Request hint" })).toHaveProperty("disabled", true);

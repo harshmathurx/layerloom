@@ -55,6 +55,8 @@ export default function App() {
   const hintsRemaining = Math.max(0, profile.hintLimit - hintsUsed);
   const canRequestHint = Boolean(hintsEnabled && hintsRemaining > 0 && hintedTileIds.length === 0 && activeTile && activeTile.layers.length > 0 && legalHintIds.length > 0 && !game.completed && !locked && !noMoves);
   const progress = Math.round((game.tiles.filter((tile) => tile.layers.length === 0).length / game.tiles.length) * 100);
+  const hintLabel = profile.hintLimit === 1 ? "hint" : "hints";
+  const boardMeta = `${game.tiles.length} tiles / ${profile.layersPerTile} layers / ${profile.hintLimit} ${hintLabel}`;
   const mistakesLeft = profile.mistakeLimit === undefined ? undefined : Math.max(0, profile.mistakeLimit - game.mistakes);
   const statusMeta = [
     timeLeft !== undefined && !game.completed ? `${timeLeft}s left` : undefined,
@@ -294,7 +296,7 @@ export default function App() {
             <div>
               <span className="theme-kicker">{theme.backgroundFamily}</span>
               <strong>{theme.name}</strong>
-              <p className="brand-line">Trace the shared marks. Lift the board clean.</p>
+              <p className="brand-line">{boardMeta}</p>
             </div>
             <button className="icon-button controls-toggle" type="button" aria-label={controlsOpen ? "Hide controls" : "Show controls"} aria-expanded={controlsOpen} onClick={() => setControlsOpen((open) => !open)}>
               <SlidersHorizontal size={18} />
