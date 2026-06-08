@@ -21,6 +21,39 @@ function hashValue(input: string): number {
   return Math.abs([...input].reduce((sum, char, index) => sum + char.charCodeAt(0) * (index + 3), 0));
 }
 
+function hexToRgb(hex: string): { r: number; g: number; b: number } | undefined {
+  const normalized = hex.replace("#", "");
+  if (!/^[\da-f]{6}$/i.test(normalized)) return undefined;
+  return {
+    r: Number.parseInt(normalized.slice(0, 2), 16),
+    g: Number.parseInt(normalized.slice(2, 4), 16),
+    b: Number.parseInt(normalized.slice(4, 6), 16)
+  };
+}
+
+function luminance(hex: string): number | undefined {
+  const rgb = hexToRgb(hex);
+  if (!rgb) return undefined;
+  const channel = (value: number) => {
+    const ratio = value / 255;
+    return ratio <= 0.03928 ? ratio / 12.92 : ((ratio + 0.055) / 1.055) ** 2.4;
+  };
+  return channel(rgb.r) * 0.2126 + channel(rgb.g) * 0.7152 + channel(rgb.b) * 0.0722;
+}
+
+function contrastRatio(a: string, b: string): number {
+  const luminanceA = luminance(a);
+  const luminanceB = luminance(b);
+  if (luminanceA === undefined || luminanceB === undefined) return 4.5;
+  const lighter = Math.max(luminanceA, luminanceB);
+  const darker = Math.min(luminanceA, luminanceB);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+function readableLayerColor(color: string, theme: ThemeGrammar): string {
+  return contrastRatio(color, theme.surface) < 2.2 ? theme.ink : color;
+}
+
 function petalPath(cx: number, cy: number, radius: number, points: number, twist: number) {
   return Array.from({ length: points })
     .map((_, index) => {
@@ -70,7 +103,7 @@ export function Tile({ tile, theme, active, broken, validHint, colorblind, memor
           const hash = hashValue(layer.id);
           const strokeWidth = 1.8 + (hash % 3) * 0.55;
           const inset = 12 + index * 5;
-          const color = colorblind ? theme.ink : layer.color;
+          const color = colorblind ? theme.ink : readableLayerColor(layer.color, theme);
           const common = {
             className: ["layer-shape", layerClass(layer.motif), dissolve ? "layer-dissolve" : ""].join(" "),
             stroke: color,

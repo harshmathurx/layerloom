@@ -206,4 +206,13 @@ describe("layered chain engine", () => {
       }
     }
   });
+
+  it("generated playable layers avoid theme background colors", () => {
+    const puzzle = generatePuzzle({ date: "2026-06-07", mode: "easy", themeId: "alpine-signal" });
+    for (const generatedTile of puzzle.tiles) {
+      for (const generatedLayer of generatedTile.layers) {
+        expect(generatedLayer.color).not.toBe("#f5f7ed");
+      }
+    }
+  });
 });
