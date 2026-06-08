@@ -14,28 +14,24 @@ interface GameHUDProps {
   onRequestHint(): void;
 }
 
-/** Proper SVG brand mark — two stacked offset tiles with a thread arc and registration node */
+/** Brand mark — two offset tile rects with a thread arc and registration dot */
 function BrandMark() {
   return (
     <svg
-      width="34"
-      height="34"
+      width="28"
+      height="28"
       viewBox="0 0 64 64"
       role="img"
       aria-label="Layerloom"
       className="flex-shrink-0"
     >
-      {/* Back tile */}
       <rect x="18" y="10" width="36" height="36" rx="6"
-        fill="hsl(var(--muted))" stroke="hsl(var(--foreground))" strokeWidth="2" />
-      {/* Front tile */}
+        fill="hsl(var(--muted))" stroke="hsl(var(--foreground))" strokeWidth="2.5" />
       <rect x="10" y="18" width="36" height="36" rx="6"
-        fill="white" stroke="hsl(var(--foreground))" strokeWidth="2" />
-      {/* Thread arc */}
+        fill="white" stroke="hsl(var(--foreground))" strokeWidth="2.5" />
       <path d="M18 33c8-11 18-11 26 0M18 41c8 11 18 11 26 0"
-        fill="none" stroke="hsl(var(--primary))" strokeWidth="3" strokeLinecap="round" />
-      {/* Registration node — the brand mark */}
-      <circle cx="36" cy="37" r="4" fill="hsl(var(--primary))" />
+        fill="none" stroke="hsl(var(--primary))" strokeWidth="3.5" strokeLinecap="round" />
+      <circle cx="36" cy="37" r="4.5" fill="hsl(var(--primary))" />
     </svg>
   );
 }
@@ -48,7 +44,7 @@ export function GameHUD({ state, profile, hintsEnabled, hintsUsed, canRequestHin
   return (
     <header className="hud">
       {/* Brand */}
-      <div className="brand-block">
+      <div className="brand-block" style={{ gap: 8 }}>
         <BrandMark />
         <div>
           <h1>Layerloom</h1>
@@ -78,37 +74,36 @@ export function GameHUD({ state, profile, hintsEnabled, hintsUsed, canRequestHin
       {/* Actions */}
       <div className="hud-actions">
         <Button
-          variant="outline"
+          variant="ghost"
           size="icon"
           onClick={onRequestHint}
           title={hintsEnabled ? "Reveal a legal move" : "Hints are off"}
           aria-label="Request hint"
           disabled={!canRequestHint}
-          className={cn(
-            !canRequestHint && "opacity-35",
-            canRequestHint && "border-[hsl(var(--primary)/0.4)] bg-[hsl(var(--primary)/0.06)] hover:bg-[hsl(var(--primary)/0.12)]"
-          )}
+          className="h-8 w-8 rounded"
         >
-          <Lightbulb size={16} />
+          <Lightbulb size={15} />
         </Button>
         <Button
-          variant="outline"
+          variant="ghost"
           size="icon"
           onClick={onUndo}
           title="Undo"
           aria-label="Undo move"
           disabled={state.history.length === 0}
+          className="h-8 w-8 rounded"
         >
-          <Undo2 size={16} />
+          <Undo2 size={15} />
         </Button>
         <Button
-          variant="outline"
+          variant="ghost"
           size="icon"
           onClick={onNewPuzzle}
           title="New puzzle"
           aria-label="New puzzle"
+          className="h-8 w-8 rounded"
         >
-          <RotateCcw size={16} />
+          <RotateCcw size={15} />
         </Button>
       </div>
     </header>

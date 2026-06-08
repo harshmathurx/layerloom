@@ -314,13 +314,14 @@ export default function App() {
                   <p className="brand-line">{boardMeta}</p>
                 </div>
                 <Button
-                  variant="outline"
+                  variant="ghost"
                   size="icon"
                   aria-label={controlsOpen ? "Hide controls" : "Show controls"}
                   aria-expanded={controlsOpen}
                   onClick={() => setControlsOpen((open) => !open)}
+                  className="h-8 w-8 rounded"
                 >
-                  <SlidersHorizontal size={16} />
+                  <SlidersHorizontal size={14} />
                 </Button>
               </div>
             </div>
