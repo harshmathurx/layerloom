@@ -1,6 +1,6 @@
 import { getDifficulty } from "./difficulty";
 import { scoreMove } from "./scoring";
-import { sharedVisibleLayerIds, hasLegalMove, legalMoveIds } from "./solver";
+import { sharedVisibleLayerIds, hasLegalMove } from "./solver";
 import type { GameSnapshot, GameState, MoveResult, PuzzleBoard, TileModel } from "./types";
 
 function cloneTiles(tiles: TileModel[]): TileModel[] {
@@ -63,17 +63,6 @@ function applyDeterministicVisualMutation(state: GameState) {
   [a.cue, b.cue] = [b.cue, a.cue];
 }
 
-function nextPlayableTileId(tiles: TileModel[], fromTile: TileModel): string | undefined {
-  const remaining = tiles.filter((tile) => tile.id !== fromTile.id && tile.layers.length > 0);
-  const ordered = [
-    ...remaining.filter((tile) => tile.row === fromTile.row && tile.col > fromTile.col).sort((a, b) => a.col - b.col),
-    ...remaining.filter((tile) => tile.row > fromTile.row).sort((a, b) => a.row - b.row || a.col - b.col),
-    ...remaining.filter((tile) => tile.row < fromTile.row).sort((a, b) => a.row - b.row || a.col - b.col),
-    ...remaining.filter((tile) => tile.row === fromTile.row && tile.col < fromTile.col).sort((a, b) => a.col - b.col)
-  ];
-  return ordered.find((tile) => legalMoveIds(tiles, tile.id).length > 0)?.id ?? ordered[0]?.id;
-}
-
 export function selectTile(state: GameState, tileId: string, hintsUsed = false, secondsRemaining?: number): GameState {
   if (state.completed) return state;
   const tile = state.tiles.find((candidate) => candidate.id === tileId);
@@ -125,12 +114,13 @@ export function selectTile(state: GameState, tileId: string, hintsUsed = false, 
   const clearedTileIds = nextState.tiles
     .filter((candidate) => candidate.layers.length === 0 && !beforeCleared.has(candidate.id))
     .map((candidate) => candidate.id);
-  nextState.currentCombo = combo;
   nextState.longestCombo = Math.max(nextState.longestCombo, combo);
   nextState.score += scoreDelta;
   nextState.clearedLayerIds = [...nextState.clearedLayerIds, ...removed];
   nextState.completed = nextState.tiles.every((candidate) => candidate.layers.length === 0);
-  nextState.activeTileId = !nextState.completed && nextTile.layers.length === 0 ? nextPlayableTileId(nextState.tiles, nextTile) : tileId;
+  const selectedTileCleared = nextTile.layers.length === 0;
+  nextState.currentCombo = selectedTileCleared && !nextState.completed ? 0 : combo;
+  nextState.activeTileId = !nextState.completed && selectedTileCleared ? undefined : tileId;
   if (!nextState.completed && profile.mutationEvery && combo % profile.mutationEvery === 0) {
     applyDeterministicVisualMutation(nextState);
   }

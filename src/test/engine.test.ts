@@ -103,17 +103,19 @@ describe("layered chain engine", () => {
     expect(state.score).toBe(5);
   });
 
-  it("shifts right to the next playable tile after the active tile is cleared", () => {
+  it("closes the current thread when the selected tile is cleared", () => {
     let state = createGameState(board([tile("a", ["x"], 0), tile("b", ["x"], 1), tile("c", ["y"], 2), tile("d", ["y"], 3)]));
     state = selectTile(state, "a");
     state = selectTile(state, "b");
-    expect(state.currentCombo).toBe(1);
-    expect(state.activeTileId).toBe("c");
+    expect(state.currentCombo).toBe(0);
+    expect(state.longestCombo).toBe(1);
+    expect(state.activeTileId).toBeUndefined();
 
+    state = selectTile(state, "c");
     state = selectTile(state, "d");
     expect(state.lastMove?.kind).toBe("complete");
-    expect(state.currentCombo).toBe(2);
-    expect(state.longestCombo).toBe(2);
+    expect(state.currentCombo).toBe(1);
+    expect(state.longestCombo).toBe(1);
   });
 
   it("deselects the active tile when it is selected again", () => {

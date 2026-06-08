@@ -75,8 +75,10 @@ export default function App() {
             ? "Hint marked"
             : game.lastMove?.kind === "invalid"
               ? "False match"
-              : game.lastMove?.kind === "valid"
-                ? "Layer lifted"
+            : game.lastMove?.kind === "valid" && !game.activeTileId
+              ? "Thread closed"
+            : game.lastMove?.kind === "valid"
+              ? "Layer lifted"
                 : game.activeTileId
                   ? "Thread caught"
                   : "Find the first thread";
@@ -96,6 +98,8 @@ export default function App() {
       ? hintNotice
     : game.lastMove?.kind === "invalid"
       ? "It looked close, but the visible layer was different."
+    : game.lastMove?.kind === "valid" && !game.activeTileId
+      ? "That tile is cleared. Pick any remaining tile to start the next thread."
     : game.lastMove?.kind === "valid"
       ? `The thread continues from here.${game.lastMove.scoreDelta ? ` +${game.lastMove.scoreDelta} points.` : ""}`
     : game.activeTileId
