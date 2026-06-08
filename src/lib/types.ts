@@ -142,5 +142,6 @@ export interface StoredStats {
   bestCombo: number;
   bestScore: number;
   lastCompletionDate?: string;
+  lastCompletionKey?: string;
   badges: string[];
 }

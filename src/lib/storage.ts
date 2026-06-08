@@ -53,18 +53,21 @@ export function saveStats(stats: StoredStats) {
 }
 
 export function recordCompletion(stats: StoredStats, date: string, score: number, combo: number): StoredStats {
+  const completionKey = date;
   const completionDate = normalizedDate(date);
+  const alreadyCompletedBoard = stats.lastCompletionKey === completionKey || (!stats.lastCompletionKey && stats.lastCompletionDate === completionDate);
   const alreadyCompletedToday = stats.lastCompletionDate === completionDate;
   const gap = stats.lastCompletionDate ? daysBetween(stats.lastCompletionDate, completionDate) : undefined;
   const nextStreak = alreadyCompletedToday ? stats.streak : gap === 1 ? stats.streak + 1 : 1;
   const next = {
     ...stats,
-    played: stats.played + (alreadyCompletedToday ? 0 : 1),
-    completed: stats.completed + (alreadyCompletedToday ? 0 : 1),
+    played: stats.played + (alreadyCompletedBoard ? 0 : 1),
+    completed: stats.completed + (alreadyCompletedBoard ? 0 : 1),
     streak: nextStreak,
     bestScore: Math.max(stats.bestScore, score),
     bestCombo: Math.max(stats.bestCombo, combo),
     lastCompletionDate: completionDate,
+    lastCompletionKey: completionKey,
     badges: [...new Set([...stats.badges, `Daily ${completionDate}`])]
   };
   saveStats(next);

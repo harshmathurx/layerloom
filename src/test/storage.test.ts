@@ -39,16 +39,28 @@ describe("completion stats", () => {
     });
   });
 
-  it("counts multiple same-day completions once", () => {
+  it("counts multiple completions of the same board once", () => {
     const first = recordCompletion(baseStats, "2026-06-07", 10, 3);
-    const second = recordCompletion(first, "2026-06-07-1234", 18, 5);
+    const second = recordCompletion(first, "2026-06-07", 18, 5);
 
     expect(second.played).toBe(1);
     expect(second.completed).toBe(1);
     expect(second.streak).toBe(1);
     expect(second.lastCompletionDate).toBe("2026-06-07");
+    expect(second.lastCompletionKey).toBe("2026-06-07");
     expect(second.bestScore).toBe(18);
     expect(second.bestCombo).toBe(5);
+  });
+
+  it("counts random same-day boards without inflating the streak", () => {
+    const daily = recordCompletion(baseStats, "2026-06-07", 10, 3);
+    const random = recordCompletion(daily, "2026-06-07-1234", 18, 5);
+
+    expect(random.played).toBe(2);
+    expect(random.completed).toBe(2);
+    expect(random.streak).toBe(1);
+    expect(random.lastCompletionDate).toBe("2026-06-07");
+    expect(random.lastCompletionKey).toBe("2026-06-07-1234");
   });
 
   it("continues only consecutive-day streaks", () => {
