@@ -66,7 +66,7 @@ describe("layered chain engine", () => {
     expect(state.lastMove?.sharedLayerIds).toEqual(["shared"]);
   });
 
-  it("invalid selections reset current combo without corrupting board state", () => {
+  it("invalid selections reset current combo without moving the active tile", () => {
     let state = createGameState(board([tile("a", ["x"], 0), tile("b", ["x", "y"], 1), tile("c", ["z"], 2)]));
     state = selectTile(state, "a");
     state = selectTile(state, "b");
@@ -75,6 +75,7 @@ describe("layered chain engine", () => {
     expect(state.lastMove?.kind).toBe("invalid");
     expect(state.currentCombo).toBe(0);
     expect(state.longestCombo).toBe(1);
+    expect(state.activeTileId).toBe("b");
     expect(JSON.stringify(state.tiles)).toBe(before);
   });
 

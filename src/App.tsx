@@ -51,7 +51,7 @@ export default function App() {
   const noMoves = noMovesRemain(game);
   const limitReached = profile.mistakeLimit !== undefined && game.mistakes >= profile.mistakeLimit;
   const timeExpired = timeLeft === 0;
-  const locked = limitReached || timeExpired;
+  const locked = limitReached || timeExpired || noMoves;
   const hintsRemaining = Math.max(0, profile.hintLimit - hintsUsed);
   const canRequestHint = Boolean(hintsEnabled && hintsRemaining > 0 && hintedTileIds.length === 0 && activeTile && activeTile.layers.length > 0 && legalHintIds.length > 0 && !game.completed && !locked && !noMoves);
   const progress = Math.round((game.tiles.filter((tile) => tile.layers.length === 0).length / game.tiles.length) * 100);
@@ -85,7 +85,7 @@ export default function App() {
     : timeExpired || limitReached
       ? "Use undo or start a fresh puzzle."
     : noMoves
-      ? "Undo the last move and choose a tile with a visible match."
+      ? "No legal continuation remains. Undo the last move or start a fresh puzzle."
     : hintedTileIds.length > 0
       ? hintedTileIds.length === 1
         ? "One legal continuation is marked. The hint has been spent."

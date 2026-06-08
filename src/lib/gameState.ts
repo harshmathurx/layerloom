@@ -102,7 +102,6 @@ export function selectTile(state: GameState, tileId: string, hintsUsed = false):
   const shared = sharedVisibleLayerIds(nextActive!, nextTile);
   if (shared.length === 0) {
     nextState.currentCombo = 0;
-    nextState.activeTileId = undefined;
     nextState.mistakes += 1;
     nextState.lastMove = { kind: "invalid", sharedLayerIds: [], clearedTileIds: [], scoreDelta: 0 };
     return nextState;
