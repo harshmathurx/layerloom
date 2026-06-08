@@ -268,8 +268,7 @@ h1 {
   width: min(100%, 720px, calc((100vh - 300px) * (var(--cols, 5) / var(--rows, 6)) + 24px));
   max-width: 720px;
   padding: 14px 14px 12px;
-  border: 1.5px solid var(--color-border);
-  border-top: 3px solid var(--mode-edge, var(--color-brand));
+  border: 1px solid var(--color-border);
   border-radius: 8px;
   background: var(--color-surface);
 }
