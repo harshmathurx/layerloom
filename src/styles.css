@@ -343,6 +343,12 @@ input:focus-visible,
   gap: var(--space-3);
 }
 
+.play-column > .panel-column {
+  width: min(100%, calc((100vh - 204px) * (var(--cols, 5) / var(--rows, 6))));
+  max-width: 790px;
+  margin-bottom: var(--space-3);
+}
+
 .table-header {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -1119,6 +1125,11 @@ select {
 
   .panel-column {
     grid-template-columns: 1fr;
+  }
+
+  .play-column > .panel-column {
+    width: 100%;
+    max-width: 100%;
   }
 
   .completion-panel {

@@ -19,6 +19,8 @@ import { getTheme } from "./lib/themes";
 import type { GameMode, GameState, StoredStats } from "./lib/types";
 import "./styles.css";
 
+const compactControlsQuery = "(max-width: 700px)";
+
 function todayISO(): string {
   return new Date().toISOString().slice(0, 10);
 }
@@ -36,6 +38,7 @@ export default function App() {
   const [stats, setStats] = useState<StoredStats>(() => loadStats());
   const [controlsOpen, setControlsOpen] = useState(false);
   const [instructionsOpen, setInstructionsOpen] = useState(false);
+  const [compactControls, setCompactControls] = useState(() => (typeof window === "undefined" ? false : window.matchMedia?.(compactControlsQuery).matches ?? false));
   const [brokenTileId, setBrokenTileId] = useState<string | undefined>();
   const [hintedTileIds, setHintedTileIds] = useState<string[]>([]);
   const [hintsUsed, setHintsUsed] = useState(0);
@@ -102,6 +105,15 @@ export default function App() {
   useEffect(() => {
     saveSettings({ mode, themeId, colorblind, hintsEnabled });
   }, [mode, themeId, colorblind, hintsEnabled]);
+
+  useEffect(() => {
+    const media = window.matchMedia?.(compactControlsQuery);
+    if (!media) return;
+    const syncCompactControls = () => setCompactControls(media.matches);
+    syncCompactControls();
+    media.addEventListener("change", syncCompactControls);
+    return () => media.removeEventListener("change", syncCompactControls);
+  }, []);
 
   useEffect(() => {
     if (!profile.timedSeconds || game.completed || noMoves || limitReached || timeLeft === 0) return;
@@ -202,6 +214,33 @@ export default function App() {
     setHintNotice(undefined);
   }
 
+  const controlsPanel = controlsOpen ? (
+    <div className="panel-column">
+      <aside className="side-panel setup-panel" id="controls-panel">
+        <h2>Controls</h2>
+        <div className="control-bar">
+          <ModeSelect value={mode} onChange={(nextMode) => replaceSettings({ mode: nextMode })} />
+          <ThemePicker value={themeId} onChange={(nextTheme) => replaceSettings({ themeId: nextTheme })} />
+          <label className="toggle">
+            <input type="checkbox" checked={colorblind} onChange={(event) => replaceSettings({ colorblind: event.target.checked })} />
+            Colorblind cues
+          </label>
+          <label className="toggle">
+            <input type="checkbox" checked={hintsEnabled} onChange={(event) => replaceSettings({ hintsEnabled: event.target.checked })} />
+            Manual hints
+          </label>
+          <button className="text-button instructions-toggle" type="button" aria-expanded={instructionsOpen} aria-controls="instructions-panel" onClick={() => setInstructionsOpen((open) => !open)}>
+            <BookOpen size={16} />
+            {instructionsOpen ? "Hide instructions" : "Instructions"}
+          </button>
+        </div>
+      </aside>
+      {instructionsOpen ? <InstructionsPanel /> : null}
+      <StatsPanel state={game} stats={stats} />
+      <ShareResult state={game} />
+    </div>
+  ) : null;
+
   return (
     <main
       className={[
@@ -239,6 +278,7 @@ export default function App() {
               <SlidersHorizontal size={18} />
             </button>
           </div>
+          {compactControls ? controlsPanel : null}
           <div className="board-stage">
             <div className="stage-sheen" aria-hidden="true" />
             <Board state={game} theme={theme} profile={profile} colorblind={colorblind} brokenTileId={brokenTileId} hintedTileIds={hintedTileIds} onSelect={handleSelect} />
@@ -253,32 +293,7 @@ export default function App() {
           </div>
           {game.completed ? <CompletionPanel state={game} onNewPuzzle={newPuzzle} /> : null}
         </div>
-        {controlsOpen ? (
-          <div className="panel-column">
-            <aside className="side-panel setup-panel">
-              <h2>Controls</h2>
-              <div className="control-bar">
-                <ModeSelect value={mode} onChange={(nextMode) => replaceSettings({ mode: nextMode })} />
-                <ThemePicker value={themeId} onChange={(nextTheme) => replaceSettings({ themeId: nextTheme })} />
-                <label className="toggle">
-                  <input type="checkbox" checked={colorblind} onChange={(event) => replaceSettings({ colorblind: event.target.checked })} />
-                  Colorblind cues
-                </label>
-                <label className="toggle">
-                  <input type="checkbox" checked={hintsEnabled} onChange={(event) => replaceSettings({ hintsEnabled: event.target.checked })} />
-                  Manual hints
-                </label>
-                <button className="text-button instructions-toggle" type="button" aria-expanded={instructionsOpen} aria-controls="instructions-panel" onClick={() => setInstructionsOpen((open) => !open)}>
-                  <BookOpen size={16} />
-                  {instructionsOpen ? "Hide instructions" : "Instructions"}
-                </button>
-              </div>
-            </aside>
-            {instructionsOpen ? <InstructionsPanel /> : null}
-            <StatsPanel state={game} stats={stats} />
-            <ShareResult state={game} />
-          </div>
-        ) : null}
+        {!compactControls ? controlsPanel : null}
       </section>
     </main>
   );

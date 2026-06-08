@@ -22,12 +22,29 @@ function storageMock(): Storage {
   };
 }
 
+function mockCompactViewport(matches: boolean) {
+  Object.defineProperty(window, "matchMedia", {
+    configurable: true,
+    value: (query: string) => ({
+      matches,
+      media: query,
+      onchange: null,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+      addListener: () => undefined,
+      removeListener: () => undefined,
+      dispatchEvent: () => false
+    })
+  });
+}
+
 describe("app settings", () => {
   beforeEach(() => {
     Object.defineProperty(globalThis, "localStorage", {
       configurable: true,
       value: storageMock()
     });
+    mockCompactViewport(false);
   });
 
   it("does not show hint borders before a tile is selected", () => {
@@ -134,6 +151,18 @@ describe("app settings", () => {
     expect(screen.getByRole("status").textContent).toContain("Hints are off");
     expect(screen.getByRole("status").textContent).toContain("Thread caught");
     expect(screen.getByRole("button", { name: "Request hint" })).toHaveProperty("disabled", true);
+  });
+
+  it("opens controls directly under the mobile toggle before the board", () => {
+    mockCompactViewport(true);
+    render(<App />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Show controls" }));
+
+    const inlinePanel = document.querySelector(".play-column > .panel-column");
+    expect(inlinePanel).toBeTruthy();
+    expect(inlinePanel?.previousElementSibling?.className).toContain("table-header");
+    expect(inlinePanel?.nextElementSibling?.className).toContain("board-stage");
   });
 
   it("keeps generator diagnostics out of the player stats panel", () => {
