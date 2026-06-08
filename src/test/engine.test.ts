@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { generateDailyPuzzle, generatePuzzle } from "../lib/generator";
 import { createGameState, noMovesRemain, selectTile, undo, visibleLayerIds } from "../lib/gameState";
-import { estimateDifficulty } from "../lib/solver";
+import { estimateDifficulty, findFullClearRoute } from "../lib/solver";
 import type { LayerInstance, PuzzleBoard, TileModel } from "../lib/types";
 
 function layer(id: string): LayerInstance {
@@ -135,6 +135,20 @@ describe("layered chain engine", () => {
     const b = generateDailyPuzzle("medium", "neon-loom", "2026-06-07");
     expect(a.id).toBe(b.id);
     expect(a.tiles[0].layers.map((item) => item.id)).toEqual(b.tiles[0].layers.map((item) => item.id));
+  });
+
+  it("generated solution routes fully clear the board", () => {
+    for (const mode of ["easy", "medium", "hard"] as const) {
+      const puzzle = generatePuzzle({ date: "2026-06-07", mode, themeId: "paper-garden" });
+      expect(findFullClearRoute(puzzle.tiles)).toEqual(puzzle.solutionRoute);
+      let state = createGameState(puzzle);
+      state = selectTile(state, puzzle.solutionRoute[0]);
+      for (const tileId of puzzle.solutionRoute.slice(1)) {
+        state = selectTile(state, tileId);
+      }
+      expect(state.completed).toBe(true);
+      expect(state.tiles.every((item) => item.layers.length === 0)).toBe(true);
+    }
   });
 
   it("solver rejects impossible boards", () => {

@@ -20,6 +20,60 @@ export function hasLegalMove(tiles: TileModel[], activeTileId?: string): boolean
   return legalMoveIds(tiles, activeTileId).length > 0;
 }
 
+export function findFullClearRoute(tiles: TileModel[]): string[] | undefined {
+  const endpoints = new Map<string, string[]>();
+  for (const tile of tiles) {
+    for (const layer of tile.layers) {
+      endpoints.set(layer.id, [...(endpoints.get(layer.id) ?? []), tile.id]);
+    }
+  }
+
+  const edges = [...endpoints.entries()].map(([id, ids]) => ({ id, ids }));
+  if (edges.length === 0) return [];
+  if (edges.some((edge) => edge.ids.length !== 2 || edge.ids[0] === edge.ids[1])) return undefined;
+
+  const adjacency = new Map<string, { id: string; to: string }[]>();
+  for (const edge of edges) {
+    const [a, b] = edge.ids;
+    adjacency.set(a, [...(adjacency.get(a) ?? []), { id: edge.id, to: b }]);
+    adjacency.set(b, [...(adjacency.get(b) ?? []), { id: edge.id, to: a }]);
+  }
+
+  const activeVertices = [...adjacency.keys()];
+  const seen = new Set<string>();
+  const pending = [activeVertices[0]];
+  while (pending.length > 0) {
+    const id = pending.pop()!;
+    if (seen.has(id)) continue;
+    seen.add(id);
+    for (const edge of adjacency.get(id) ?? []) {
+      if (!seen.has(edge.to)) pending.push(edge.to);
+    }
+  }
+  if (seen.size !== activeVertices.length) return undefined;
+
+  const oddVertices = activeVertices.filter((id) => (adjacency.get(id)?.length ?? 0) % 2 === 1);
+  if (oddVertices.length !== 0 && oddVertices.length !== 2) return undefined;
+
+  const start = oddVertices[0] ?? activeVertices[0];
+  const used = new Set<string>();
+  const stack = [start];
+  const route: string[] = [];
+  while (stack.length > 0) {
+    const current = stack.at(-1)!;
+    const edge = (adjacency.get(current) ?? []).find((candidate) => !used.has(candidate.id));
+    if (edge) {
+      used.add(edge.id);
+      stack.push(edge.to);
+    } else {
+      route.push(stack.pop()!);
+    }
+  }
+
+  if (used.size !== edges.length) return undefined;
+  return route.reverse();
+}
+
 function cloneTiles(tiles: TileModel[]): TileModel[] {
   return tiles.map((tile) => ({ ...tile, layers: tile.layers.map((layer) => ({ ...layer })) }));
 }
@@ -67,6 +121,7 @@ function estimateGreedyCombo(sourceTiles: TileModel[], starts: string[]): number
 
 export function estimateDifficulty(board: Omit<PuzzleBoard, "metrics">): SolverMetrics {
   const tiles = board.tiles;
+  const fullClearRoute = findFullClearRoute(tiles);
   const layerCounts = new Map<string, number>();
   for (const tile of tiles) {
     for (const layer of tile.layers) {
@@ -87,7 +142,7 @@ export function estimateDifficulty(board: Omit<PuzzleBoard, "metrics">): SolverM
   });
   const maxMotifRepeat = Math.max(...repeatedMotifs.values(), 1);
   const starts = board.solutionRoute.length ? board.solutionRoute : tiles.map((tile) => tile.id);
-  const maxComboEstimate = Math.max(board.solutionRoute.length - 1, estimateGreedyCombo(tiles, starts));
+  const maxComboEstimate = Math.max((fullClearRoute?.length ?? 1) - 1, estimateGreedyCombo(tiles, starts));
   const orphanLayers = [...layerCounts.entries()].filter(([, count]) => count < 2);
   const universalLayers = [...layerCounts.entries()].filter(([, count]) => count > Math.max(4, Math.ceil(tiles.length / 5)));
   const bridgeTiles = tiles.filter((tile) => tile.bridge).length;
@@ -95,13 +150,14 @@ export function estimateDifficulty(board: Omit<PuzzleBoard, "metrics">): SolverM
   const randomClearRate = Math.min(0.96, averageLegalMoves / Math.max(1, tiles.length - 1));
   const rejectionReasons: string[] = [];
   if (orphanLayers.length > 0) rejectionReasons.push("orphan layers");
+  if (!fullClearRoute) rejectionReasons.push("not fully clearable");
   if (maxComboEstimate < Math.min(20, tiles.length - 1)) rejectionReasons.push("short chain");
   if (averageLegalMoves > tiles.length * 0.42) rejectionReasons.push("too many universal matches");
   if (maxMotifRepeat > tiles.length * 0.9) rejectionReasons.push("visually repetitive");
   if (universalLayers.length > 0) rejectionReasons.push("universal layer density");
 
   return {
-    possible: orphanLayers.length === 0 && hasLegalMove(tiles),
+    possible: orphanLayers.length === 0 && Boolean(fullClearRoute) && hasLegalMove(tiles),
     trivial: averageLegalMoves > tiles.length * 0.32 || randomClearRate > 0.38,
     maxComboEstimate,
     averageLegalMoves,
@@ -118,5 +174,5 @@ export function estimateDifficulty(board: Omit<PuzzleBoard, "metrics">): SolverM
 
 export function boardIsAcceptable(board: Omit<PuzzleBoard, "metrics">, minimumCombo: number): boolean {
   const metrics = estimateDifficulty(board);
-  return metrics.possible && metrics.maxComboEstimate >= minimumCombo && !metrics.rejectionReasons.includes("orphan layers");
+  return metrics.possible && metrics.maxComboEstimate >= minimumCombo && !metrics.rejectionReasons.includes("orphan layers") && !metrics.rejectionReasons.includes("not fully clearable");
 }

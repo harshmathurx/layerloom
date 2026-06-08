@@ -1,6 +1,6 @@
 import { getDifficulty } from "./difficulty";
 import { createPRNG, stableSeed } from "./prng";
-import { estimateDifficulty } from "./solver";
+import { estimateDifficulty, findFullClearRoute } from "./solver";
 import { layerCategories, layerCue, contrastFor } from "./themeGrammar";
 import { getTheme } from "./themes";
 import type { GameMode, LayerCategory, LayerInstance, PuzzleBoard, PuzzleSeed, TileModel } from "./types";
@@ -46,6 +46,14 @@ function signature(seed: PuzzleSeed): string {
   return stableSeed([seed.date, seed.mode, seed.themeId, seed.difficulty, `${seed.cols}x${seed.rows}`]);
 }
 
+function layerPalette(theme: ReturnType<typeof getTheme>): string[] {
+  return theme.palette.slice(1);
+}
+
+function pairKey(a: string, b: string): string {
+  return [a, b].sort().join("|");
+}
+
 export function generatePuzzle(options: GenerateOptions = {}): PuzzleBoard {
   const mode = options.mode ?? "easy";
   const profile = getDifficulty(mode);
@@ -59,6 +67,7 @@ export function generatePuzzle(options: GenerateOptions = {}): PuzzleBoard {
     rows: profile.rows
   };
   const theme = getTheme(themeId);
+  const colors = layerPalette(theme);
   const seedText = signature(seed);
   const totalTiles = profile.cols * profile.rows;
 
@@ -71,54 +80,30 @@ export function generatePuzzle(options: GenerateOptions = {}): PuzzleBoard {
       row: Math.floor(index / profile.cols),
       col: index % profile.cols,
       layers: [],
-      initialLayerCount: profile.layersPerTile,
+      initialLayerCount: 0,
       bridge: false,
       decoy: false
     }));
     const route = rng.shuffle(tiles.map((tile) => tile.id));
-    const routeIndexes = new Map(route.map((id, index) => [id, index]));
+    const usedPairs = new Set<string>();
+    let edgeIndex = 0;
 
-    for (let index = 0; index < route.length - 1; index += 1) {
-      const tileA = tiles.find((tile) => tile.id === route[index])!;
-      const tileB = tiles.find((tile) => tile.id === route[index + 1])!;
-      const category = layerCategories[index % layerCategories.length];
-      const color = theme.palette[(index + rng.int(0, theme.palette.length - 1)) % theme.palette.length];
+    function addEdge(tileAId: string, tileBId: string, bridge = false) {
+      const tileA = tiles.find((tile) => tile.id === tileAId)!;
+      const tileB = tiles.find((tile) => tile.id === tileBId)!;
+      const category = layerCategories[edgeIndex % layerCategories.length];
+      const color = colors[(edgeIndex + rng.int(0, colors.length - 1)) % colors.length];
       const layer = createLayer({
-        id: `route-${index}-${category}`,
+        id: `edge-${edgeIndex}-${category}`,
         category,
-        motif: layerCue(theme, category, index),
+        motif: layerCue(theme, category, edgeIndex),
         color,
-        cue: `${category}-${layerCue(theme, category, index)}`,
+        cue: `${category}-${layerCue(theme, category, edgeIndex)}`,
         contrast: contrastFor(theme, rng.next()),
-        lockstep: Boolean(profile.lockstep && index % 4 === 0)
+        lockstep: Boolean(profile.lockstep && edgeIndex % 4 === 0)
       });
       addSharedLayer(tileA, tileB, layer);
-    }
-
-    const capacityTiles = () => tiles.filter((tile) => tile.layers.length < profile.layersPerTile);
-    let fillGuard = 0;
-    while (capacityTiles().length > 1 && fillGuard < totalTiles * profile.layersPerTile * 3) {
-      fillGuard += 1;
-      const [tileA, tileB] = rng
-        .shuffle(capacityTiles())
-        .sort((a, b) => a.layers.length - b.layers.length)
-        .slice(0, 2);
-      if (!tileA || !tileB || tileA.id === tileB.id) continue;
-      const routeDistance = Math.abs((routeIndexes.get(tileA.id) ?? 0) - (routeIndexes.get(tileB.id) ?? 0));
-      const category = rng.pick(layerCategories);
-      const motifOffset = rng.int(0, 9);
-      const layerIndex = fillGuard + routeDistance + motifOffset;
-      const layer = createLayer({
-        id: `branch-${fillGuard}-${tileA.id}-${tileB.id}`,
-        category,
-        motif: layerCue(theme, category, layerIndex),
-        color: theme.palette[layerIndex % theme.palette.length],
-        cue: `${category}-${layerCue(theme, category, layerIndex)}`,
-        contrast: contrastFor(theme, rng.next()),
-        lockstep: Boolean(profile.lockstep && rng.chance(0.2))
-      });
-      addSharedLayer(tileA, tileB, layer);
-      if (routeDistance > Math.ceil(totalTiles / 3)) {
+      if (bridge) {
         tileA.bridge = true;
         tileB.bridge = true;
       }
@@ -126,14 +111,37 @@ export function generatePuzzle(options: GenerateOptions = {}): PuzzleBoard {
         tileA.decoy = true;
         tileB.decoy = true;
       }
+      usedPairs.add(pairKey(tileAId, tileBId));
+      edgeIndex += 1;
     }
 
-    for (const [index, tileId] of route.entries()) {
-      const tile = tiles.find((candidate) => candidate.id === tileId)!;
-      tile.bridge = tile.bridge || index % profile.rareBridgeEvery === 0;
-      tile.layers = tile.layers.slice(0, profile.layersPerTile);
+    for (let index = 0; index < route.length; index += 1) {
+      const nextIndex = (index + 1) % route.length;
+      addEdge(route[index], route[nextIndex], index % profile.rareBridgeEvery === 0);
     }
 
+    if (profile.layersPerTile >= 4) {
+      let branchRoute: string[] | undefined;
+      for (let branchAttempt = 0; branchAttempt < 40; branchAttempt += 1) {
+        const candidate = rng.shuffle(route);
+        const hasDuplicatePair = candidate.some((tileId, index) => usedPairs.has(pairKey(tileId, candidate[(index + 1) % candidate.length])));
+        if (!hasDuplicatePair) {
+          branchRoute = candidate;
+          break;
+        }
+      }
+      if (!branchRoute) continue;
+      for (let index = 0; index < branchRoute.length; index += 1) {
+        addEdge(branchRoute[index], branchRoute[(index + 1) % branchRoute.length], index % profile.rareBridgeEvery === 0);
+      }
+    }
+
+    for (const tile of tiles) {
+      tile.initialLayerCount = tile.layers.length;
+    }
+
+    const solutionRoute = findFullClearRoute(tiles);
+    if (!solutionRoute) continue;
     const candidateWithoutMetrics = {
       id: seedText,
       seed,
@@ -142,14 +150,14 @@ export function generatePuzzle(options: GenerateOptions = {}): PuzzleBoard {
       themeId,
       mode,
       tiles,
-      solutionRoute: route
+      solutionRoute
     };
     const metrics = estimateDifficulty(candidateWithoutMetrics);
     const candidate = { ...candidateWithoutMetrics, metrics };
     if (!best || candidate.metrics.maxComboEstimate > best.metrics.maxComboEstimate) {
       best = candidate;
     }
-    if (metrics.possible && metrics.maxComboEstimate >= profile.targetCombo[0] && !metrics.rejectionReasons.includes("orphan layers")) {
+    if (metrics.possible && metrics.maxComboEstimate >= profile.targetCombo[0] && !metrics.rejectionReasons.includes("orphan layers") && !metrics.rejectionReasons.includes("not fully clearable")) {
       accepted = candidate;
       break;
     }

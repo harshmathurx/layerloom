@@ -22,13 +22,13 @@ export const difficultyProfiles: Record<GameMode, DifficultyProfile> = {
     description: "Classic board size with a fair 5-minute clock.",
     cols: 5,
     rows: 6,
-    layersPerTile: 3,
+    layersPerTile: 4,
     hintLimit: 2,
     hintRevealCount: 2,
     visualDecoys: 0.18,
     rareBridgeEvery: 8,
     timedSeconds: 300,
-    targetCombo: [20, 38]
+    targetCombo: [45, 60]
   },
   hard: {
     id: "hard",
@@ -43,7 +43,7 @@ export const difficultyProfiles: Record<GameMode, DifficultyProfile> = {
     rareBridgeEvery: 6,
     timedSeconds: 180,
     mistakeLimit: 5,
-    targetCombo: [32, 56]
+    targetCombo: [58, 72]
   }
 };
 
