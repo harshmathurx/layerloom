@@ -289,34 +289,38 @@ export default function App() {
       }
     >
       {game.completed ? <ConfettiBurst /> : null}
-      <GameHUD state={game} profile={profile} hintsEnabled={hintsEnabled} hintsUsed={hintsUsed} canRequestHint={canRequestHint} onUndo={handleUndo} onNewPuzzle={newPuzzle} onRequestHint={requestHint} />
       <section className="workspace">
         <div className="play-column">
-          <div className="table-header">
-            <div>
-              <span className="theme-kicker">{theme.backgroundFamily}</span>
-              <strong>{theme.name}</strong>
-              <p className="brand-line">{boardMeta}</p>
+          <div className="game-console">
+            <div className="console-head">
+              <GameHUD state={game} profile={profile} hintsEnabled={hintsEnabled} hintsUsed={hintsUsed} canRequestHint={canRequestHint} onUndo={handleUndo} onNewPuzzle={newPuzzle} onRequestHint={requestHint} />
+              <div className="table-header">
+                <div>
+                  <span className="theme-kicker">{theme.backgroundFamily}</span>
+                  <strong>{theme.name}</strong>
+                  <p className="brand-line">{boardMeta}</p>
+                </div>
+                <button className="icon-button controls-toggle" type="button" aria-label={controlsOpen ? "Hide controls" : "Show controls"} aria-expanded={controlsOpen} onClick={() => setControlsOpen((open) => !open)}>
+                  <SlidersHorizontal size={18} />
+                </button>
+              </div>
             </div>
-            <button className="icon-button controls-toggle" type="button" aria-label={controlsOpen ? "Hide controls" : "Show controls"} aria-expanded={controlsOpen} onClick={() => setControlsOpen((open) => !open)}>
-              <SlidersHorizontal size={18} />
-            </button>
-          </div>
-          {compactControls ? setupPanel : null}
-          <div className="board-stage">
-            <div className="stage-sheen" aria-hidden="true" />
-            <Board state={game} theme={theme} profile={profile} colorblind={colorblind} brokenTileId={brokenTileId} hintedTileIds={hintedTileIds} onSelect={handleSelect} />
-            <div className="chain-meter" role="progressbar" aria-label="Board cleared" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}>
-              <span />
+            {compactControls ? setupPanel : null}
+            <div className="board-stage">
+              <div className="stage-sheen" aria-hidden="true" />
+              <Board state={game} theme={theme} profile={profile} colorblind={colorblind} brokenTileId={brokenTileId} hintedTileIds={hintedTileIds} onSelect={handleSelect} />
+              <div className="chain-meter" role="progressbar" aria-label="Board cleared" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}>
+                <span />
+              </div>
             </div>
+            <div className="status-line" role="status">
+              <strong>{statusText}</strong>
+              <span>{guidanceText}</span>
+              {statusMeta ? <em>{statusMeta}</em> : null}
+            </div>
+            {game.completed ? <CompletionPanel state={game} onNewPuzzle={newPuzzle} /> : null}
+            {compactControls ? mobileSecondaryPanels : null}
           </div>
-          <div className="status-line" role="status">
-            <strong>{statusText}</strong>
-            <span>{guidanceText}</span>
-            {statusMeta ? <em>{statusMeta}</em> : null}
-          </div>
-          {game.completed ? <CompletionPanel state={game} onNewPuzzle={newPuzzle} /> : null}
-          {compactControls ? mobileSecondaryPanels : null}
         </div>
         {!compactControls ? desktopControlsPanel : null}
       </section>

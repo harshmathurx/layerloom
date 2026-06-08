@@ -175,10 +175,10 @@ describe("app settings", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Show controls" }));
 
-    const setupPanel = document.querySelector(".play-column > .setup-panel");
-    const secondaryPanels = document.querySelector(".play-column > .mobile-secondary-panels");
+    const setupPanel = document.querySelector(".game-console > .setup-panel");
+    const secondaryPanels = document.querySelector(".game-console > .mobile-secondary-panels");
     expect(setupPanel).toBeTruthy();
-    expect(setupPanel?.previousElementSibling?.className).toContain("table-header");
+    expect(setupPanel?.previousElementSibling?.className).toContain("console-head");
     expect(setupPanel?.nextElementSibling?.className).toContain("board-stage");
     expect(secondaryPanels).toBeTruthy();
     expect(secondaryPanels?.previousElementSibling?.className).toContain("status-line");
